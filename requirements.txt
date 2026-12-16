@@ -1,0 +1,10 @@
+langchain
+langchain-openai
+dotenv
+langchain-groq
+langchain-text-splitters
+pypdf
+beautifulsoup4
+langchain-chroma
+fastapi[standard]
+langchain-community
