@@ -1,0 +1,85 @@
+
+/* =====================================
+   1. TABLET
+===================================== */
+
+@media (max-width: 992px) {
+
+    #home {
+        grid-template-columns: 1fr 1fr;
+        gap: var(--space-lg);
+    }
+
+    #highlights > div,
+    #features > div:last-child,
+    #how-it-works > div:last-child,
+    #about > div:last-child {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    nav {
+        flex-wrap: wrap;
+    }
+}
+
+
+/* =====================================
+   2. MOBILE
+===================================== */
+
+@media (max-width: 600px) {
+
+    section {
+        padding: var(--space-2xl) 5%;
+    }
+
+    /* Navigation */
+
+    nav {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: var(--space-md);
+    }
+
+    nav > div {
+        flex-wrap: wrap;
+        gap: var(--space-md);
+    }
+
+    nav > div:nth-child(2) {
+        gap: var(--space-md);
+    }
+
+    /* Hero */
+
+    #home {
+        grid-template-columns: 1fr;
+        min-height: auto;
+    }
+
+    #home h1 {
+        font-size: 2.4rem;
+    }
+
+    #home > div:last-child {
+        padding: var(--space-lg);
+    }
+
+    /* Cards */
+
+    #highlights > div,
+    #features > div:last-child,
+    #how-it-works > div:last-child,
+    #about > div:last-child {
+        grid-template-columns: 1fr;
+        gap: var(--space-md);
+    }
+
+    /* Footer */
+
+    footer > div {
+        grid-template-columns: 1fr;
+        gap: var(--space-lg);
+    }
+
+}
