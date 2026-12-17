@@ -8,3 +8,8 @@ beautifulsoup4
 langchain-chroma
 fastapi[standard]
 langchain-community
+pyjwt
+pwdlib[argon2]
+sqlalchemy
+pydantic
+pydantic-settings
