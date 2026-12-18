@@ -1,0 +1,380 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>My Profile | CVScope</title>
+
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/responsive.css">
+</head>
+
+<body>
+
+    <div class="dashboard-layout">
+
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+
+            <div class="sidebar-brand">
+                <a href="../index.html" class="brand-logo">
+                    <span class="brand-symbol">C</span>
+                    <span>CV<span class="brand-highlight">Scope</span></span>
+                </a>
+                <p class="brand-caption">CAREER PREPARATION</p>
+            </div>
+
+            <div class="sidebar-menu">
+
+                <p class="menu-label">WORKSPACE</p>
+
+                <nav class="sidebar-nav">
+
+                    <a href="dashboard.html" class="nav-link">
+                        <span class="nav-icon">⌂</span>
+                        <span>Overview</span>
+                    </a>
+
+                    <a href="profile.html" class="nav-link active">
+                        <span class="nav-icon">◉</span>
+                        <span>My Profile</span>
+                    </a>
+
+                    <a href="target-job.html" class="nav-link">
+                        <span class="nav-icon">◎</span>
+                        <span>Target Job</span>
+                    </a>
+
+                    <a href="#" class="nav-link">
+                        <span class="nav-icon">▤</span>
+                        <span>Resume Analysis</span>
+                    </a>
+
+                    <a href="#" class="nav-link">
+                        <span class="nav-icon">◈</span>
+                        <span>Skill Gap Analysis</span>
+                    </a>
+
+                    <a href="#" class="nav-link">
+                        <span class="nav-icon">✧</span>
+                        <span>AI Interview</span>
+                        <span class="nav-badge">AI</span>
+                    </a>
+
+                    <a href="#" class="nav-link">
+                        <span class="nav-icon">◷</span>
+                        <span>Interview History</span>
+                    </a>
+
+                    <a href="#" class="nav-link">
+                        <span class="nav-icon">▥</span>
+                        <span>Progress Tracking</span>
+                    </a>
+
+                </nav>
+
+                <p class="menu-label second-menu-label">PREFERENCES</p>
+
+                <nav class="sidebar-nav">
+
+                    <a href="#" class="nav-link">
+                        <span class="nav-icon">⚙</span>
+                        <span>Settings</span>
+                    </a>
+
+                </nav>
+
+            </div>
+
+            <div class="sidebar-bottom">
+
+                <div class="sidebar-help">
+                    <div class="help-icon">?</div>
+                    <div>
+                        <h4>Need help?</h4>
+                        <p>Visit our support center.</p>
+                    </div>
+                </div>
+
+                <div class="sidebar-profile">
+
+                    <div class="profile-avatar">C</div>
+
+                    <div class="profile-info">
+                        <h4>Candidate</h4>
+                        <p>Free Account</p>
+                    </div>
+
+                    <a href="#" class="profile-menu" aria-label="Profile options">
+                        ⋯
+                    </a>
+
+                </div>
+
+                <a href="#" class="logout-link">
+                    <span class="nav-icon">↪</span>
+                    <span>Logout</span>
+                </a>
+
+            </div>
+
+        </aside>
+
+
+        <!-- MAIN AREA -->
+        <main class="dashboard-main">
+
+            <!-- TOPBAR -->
+            <header class="dashboard-header">
+
+                <div class="header-title">
+                    <p class="header-breadcrumb">Workspace / My Profile</p>
+                    <h1>My Profile</h1>
+                </div>
+
+                <div class="header-actions">
+
+                    <button class="notification-button" type="button"
+                        aria-label="Notifications">
+                        ♧
+                        <span class="notification-dot"></span>
+                    </button>
+
+                    <div class="header-divider"></div>
+
+                    <div class="header-profile">
+                        <div class="profile-avatar header-avatar">C</div>
+
+                        <div class="header-profile-info">
+                            <h4>Candidate</h4>
+                            <p>My Account</p>
+                        </div>
+
+                        <span class="profile-arrow">⌄</span>
+                    </div>
+
+                </div>
+
+            </header>
+
+
+            <!-- PROFILE CONTENT -->
+            <div class="dashboard-content">
+
+                <!-- SECTION HEADING -->
+                <section class="section-heading">
+
+                    <div>
+                        <h2>Manage Your Professional Profile</h2>
+                        <p>
+                            Build your professional profile, upload your CV,
+                            and manage your skills.
+                        </p>
+                    </div>
+
+                    <div class="target-job-buttons">
+
+                        <button type="button" class="welcome-button"
+                            id="add-profile-button">
+                            + Add Profile Details
+                        </button>
+
+                        <button type="button" class="welcome-button"
+                            id="edit-profile-button">
+                            Edit Profile Details
+                        </button>
+
+                    </div>
+
+                </section>
+
+
+                <!-- PROFILE FORM -->
+                <section class="dashboard-panel profile-form-panel"
+                    id="profile-form-panel"
+                    style="display: none;">
+
+                    <div class="panel-heading">
+                        <h2>Professional Information</h2>
+                    </div>
+
+                    <form id="profile-form">
+
+                        <!-- CV UPLOAD -->
+                        <div class="form-group">
+
+                            <label for="profile-cv">Upload Your CV (PDF)</label>
+
+                            <input
+                                type="file"
+                                id="profile-cv"
+                                accept=".pdf,application/pdf"
+                            >
+
+                            <small>
+                                Upload your latest professional CV in PDF format.
+                            </small>
+
+                        </div>
+
+
+                        <!-- SKILLS -->
+                        <div class="form-group">
+
+                            <label for="profile-skills">
+                                Your Professional Skills
+                            </label>
+
+                            <textarea
+                                id="profile-skills"
+                                rows="4"
+                                placeholder="e.g. Python, Machine Learning, FastAPI, SQL"
+                            ></textarea>
+
+                            <small>
+                                Separate your skills with commas.
+                            </small>
+
+                        </div>
+
+
+                        <!-- PROFESSIONAL DESCRIPTION -->
+                        <div class="form-group">
+
+                            <label for="profile-description">
+                                Professional Description
+                            </label>
+
+                            <textarea
+                                id="profile-description"
+                                rows="6"
+                                placeholder="Describe your professional background, experience, interests, and career goals..."
+                            ></textarea>
+
+                        </div>
+
+
+                        <!-- FORM BUTTONS -->
+                        <div class="form-actions">
+
+                            <button type="button" class="cancel-button"
+                                id="cancel-profile-button">
+                                Cancel
+                            </button>
+
+                            <button type="submit" class="welcome-button">
+                                Save Profile
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                </section>
+
+
+                <!-- PROFILE SUMMARY -->
+
+<!-- PROFILE SUMMARY -->
+                <section class="dashboard-panel saved-jobs-panel profile-overview">
+
+                    <div class="profile-overview-header">
+                        <div>
+                            <h2>Your Professional Profile</h2>
+                            <p>Your professional information at a glance.</p>
+                        </div>
+
+                        <span class="profile-status">Profile Saved</span>
+                    </div>
+
+                    <!-- Empty State -->
+                    <div class="empty-activity" id="profile-empty-state">
+
+                        <div class="empty-activity-icon">◉</div>
+
+                        <h3>No Profile Information Yet</h3>
+
+                        <p>
+                            Complete your professional information and upload
+                            your CV to build your profile.
+                        </p>
+
+                    </div>
+
+                    <!-- Profile Details -->
+                    <div id="profile-details" style="display: none;">
+
+                        <!-- Skills -->
+                        <div class="profile-info-card">
+
+                            <div class="profile-card-heading">
+                                <span class="profile-card-icon">✦</span>
+                                <h3>Professional Skills</h3>
+                            </div>
+
+                            <div id="display-profile-skills" class="profile-skills-list"></div>
+
+                        </div>
+
+                        <!-- Description -->
+                        <div class="profile-info-card">
+
+                            <div class="profile-card-heading">
+                                <span class="profile-card-icon">▤</span>
+                                <h3>About Me</h3>
+                            </div>
+
+                            <p id="display-profile-description" class="profile-description"></p>
+
+                        </div>
+
+                        <!-- CV -->
+                        <div class="profile-info-card">
+
+                            <div class="profile-card-heading">
+                                <span class="profile-card-icon">▧</span>
+                                <h3>Resume / CV</h3>
+                            </div>
+
+                            <div class="profile-cv-content">
+
+                                <div class="profile-cv-icon">PDF</div>
+
+                                <div>
+                                    <h4>Professional CV</h4>
+                                    <p id="display-profile-cv"></p>
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </section>
+
+
+
+                <!-- FOOTER -->
+                <footer class="dashboard-footer">
+
+                    <p>© 2026 CVScope. All rights reserved.</p>
+
+                    <p>Build your skills. Prepare for your future.</p>
+
+                </footer>
+
+            </div>
+
+        </main>
+
+    </div>
+    <script src="../js/api.js"></script>
+    <script src="../js/profile.js"></script>
+
+
+</body>
+</html>

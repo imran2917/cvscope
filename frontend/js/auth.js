@@ -1,4 +1,4 @@
-
+console.log("Auth.js loaded successfully");
 const signupForm = document.getElementById("signup-form");
 
 if (signupForm) {
@@ -70,7 +70,9 @@ if(loginForm) {
         });
         const data = await response.json();
         if (response.ok ){
-            localStorage.setItem("acess_token", data.token);
+            console.log("Login Response: ", data);
+            localStorage.setItem("access_token", data.token);
+            console.log("Access Token Stored: ", localStorage.getItem("access_token"));
             window.location.href = "dashboard.html";
         }else{
             alert(data.detail || "Login failed!");

@@ -1,0 +1,263 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Target Job | CVScope</title>
+
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/responsive.css">
+</head>
+
+<body>
+
+    <div class="dashboard-layout">
+
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+
+            <div class="sidebar-brand">
+                <a href="../index.html" class="brand-logo">
+                    <span class="brand-symbol">C</span>
+                    <span>CV<span class="brand-highlight">Scope</span></span>
+                </a>
+                <p class="brand-caption">CAREER PREPARATION</p>
+            </div>
+
+            <div class="sidebar-menu">
+
+                <p class="menu-label">WORKSPACE</p>
+
+                <nav class="sidebar-nav">
+
+                    <a href="dashboard.html" class="nav-link">
+                        <span class="nav-icon">⌂</span>
+                        <span>Overview</span>
+                    </a>
+                    <a href="profile.html" class="nav-link">
+                        <span class="nav-icon">👤</span>
+                        <span>Profile</span>
+                    </a>
+
+                    <a href="target-job.html" class="nav-link active">
+                        <span class="nav-icon">◎</span>
+                        <span>Target Job</span>
+                    </a>
+
+                    <a href="#" class="nav-link">
+                        <span class="nav-icon">▤</span>
+                        <span>Resume Analysis</span>
+                    </a>
+
+                    <a href="#" class="nav-link">
+                        <span class="nav-icon">◈</span>
+                        <span>Skill Gap Analysis</span>
+                    </a>
+
+                    <a href="#" class="nav-link">
+                        <span class="nav-icon">✧</span>
+                        <span>AI Interview</span>
+                        <span class="nav-badge">AI</span>
+                    </a>
+
+                    <a href="#" class="nav-link">
+                        <span class="nav-icon">◷</span>
+                        <span>Interview History</span>
+                    </a>
+
+                    <a href="#" class="nav-link">
+                        <span class="nav-icon">▥</span>
+                        <span>Progress Tracking</span>
+                    </a>
+
+                </nav>
+
+                <p class="menu-label second-menu-label">PREFERENCES</p>
+
+                <nav class="sidebar-nav">
+
+                    <a href="#" class="nav-link">
+                        <span class="nav-icon">⚙</span>
+                        <span>Settings</span>
+                    </a>
+
+                </nav>
+
+            </div>
+
+            <div class="sidebar-bottom">
+
+                <div class="sidebar-help">
+                    <div class="help-icon">?</div>
+                    <div>
+                        <h4>Need help?</h4>
+                        <p>Visit our support center.</p>
+                    </div>
+                </div>
+
+                <div class="sidebar-profile">
+
+                    <div class="profile-avatar">C</div>
+
+                    <div class="profile-info">
+                        <h4>Candidate</h4>
+                        <p>Free Account</p>
+                    </div>
+
+                    <a href="#" class="profile-menu" aria-label="Profile options">
+                        ⋯
+                    </a>
+
+                </div>
+
+                <a href="#" class="logout-link">
+                    <span class="nav-icon">↪</span>
+                    <span>Logout</span>
+                </a>
+
+            </div>
+
+        </aside>
+
+
+        <!-- MAIN AREA -->
+        <main class="dashboard-main">
+
+            <!-- TOPBAR -->
+            <header class="dashboard-header">
+
+                <div class="header-title">
+                    <p class="header-breadcrumb">Workspace / Target Job</p>
+                    <h1>Target Job</h1>
+                </div>
+
+                <div class="header-actions">
+
+                    <button class="notification-button" type="button"
+                        aria-label="Notifications">
+                        ♧
+                        <span class="notification-dot"></span>
+                    </button>
+
+                    <div class="header-divider"></div>
+
+                    <div class="header-profile">
+                        <div class="profile-avatar header-avatar">C</div>
+
+                        <div class="header-profile-info">
+                            <h4>Candidate</h4>
+                            <p>My Account</p>
+                        </div>
+
+                        <span class="profile-arrow">⌄</span>
+                    </div>
+
+                </div>
+
+            </header>
+
+
+            <!-- TARGET JOB CONTENT -->
+            <div class="dashboard-content">
+
+                <section class="section-heading">
+
+                    <div>
+                        <h2>Manage Your Target Jobs</h2>
+                        <p>
+                            Define your career goals and prepare for the
+                            opportunities you want to pursue.
+                        </p>
+                    </div>
+                    <div class="target-job-buttons">
+                        <button type="button" class="welcome-button" id="add-target-job-button">
+                            + Add Target Job
+                        </button>
+                        <button type="button" class="welcome-button" id="edit-target-job-button">
+                            Edit Target Job
+                        </button>
+                    </div>
+
+                </section>
+
+
+                <!-- TARGET JOBS WILL APPEAR HERE -->
+                 <!-- TARGET JOB FORM -->
+
+                <section class="dashboard-panel target-form-panel" id="target-job-form">
+
+                    <div class="panel-heading">
+                        <h2>Add Target Job Details</h2>
+                    </div>
+
+                    <form id="target-job-form-element">
+
+                        <div class="form-group">
+                            <label for="role-title">Role Title</label>
+                            <input type="text" id="role-title" placeholder="e.g. AI Engineer">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="role-description">Role Description</label>
+                            <textarea id="role-description" rows="4"
+                                placeholder="Describe your desired job role"></textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="role-skills">Required Skills</label>
+                            <textarea id="role-skills" rows="3"
+                                placeholder="Python, Machine Learning, FastAPI"></textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="target-job-descriptions">Target Job Descriptions</label>
+                            <textarea id="target-job-descriptions" rows="4"
+                                placeholder="Add job descriptions"></textarea>
+                        </div>
+
+                        <div class="form-actions">
+                            <button type="button" class="cancel-button">Cancel</button>
+                            <button type="submit" class="welcome-button">Save Target Job</button>
+                        </div>
+
+                    </form>
+
+                </section>
+
+
+<!-- SAVED TARGET JOBS -->
+                <section class="dashboard-panel saved-jobs-panel">
+
+                    <div class="empty-activity" id="empty-target-jobs">
+                        <div class="empty-activity-icon">◎</div>
+
+                        <h3>No target jobs added yet</h3>
+
+                        <p>
+                            Add your desired job role, required skills,
+                            job descriptions, and CV to get started.
+                        </p>
+                    </div>
+
+                    <div id="target-jobs-container"></div>
+
+                </section>
+
+
+                <footer class="dashboard-footer">
+                    <p>© 2026 CVScope. All rights reserved.</p>
+                    <p>Build your skills. Prepare for your future.</p>
+                </footer>
+
+            </div>
+
+        </main>
+
+    </div>
+<script src="../js/api.js"></script>
+<script src="../js/target-job.js"></script>
+</body>
+</html>

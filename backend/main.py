@@ -4,10 +4,12 @@ from src.utils.db import Base, engine
 from src.target_job.models import TargetJobModel
 from src.target_job.router import job_routes
 from src.user.router import user_routes
+from src.profile.router import profile_routes
 
 
 
-Base.metadata.create_all(engine)
+Base.metadata.create_all(engine) ## this line of code just execute one time when run it fist time and it didn't change when we make the changes and the table 
+
 app = FastAPI(title = "Taks Management APP")
 app.add_middleware(
     CORSMiddleware,
@@ -24,3 +26,5 @@ app.add_middleware(
 app.include_router(job_routes)
 # user routes 
 app.include_router(user_routes)
+# profile routes 
+app.include_router(profile_routes)
