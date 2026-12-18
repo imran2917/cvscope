@@ -1,8 +1,8 @@
-from backend.src.utils.db import Base
+from src.utils.db import Base
 from sqlalchemy import Column, String, Boolean, Integer, DateTime, JSON, Text, func, ForeignKey
 from sqlalchemy.orm import relationship
 
-class TargetJobSchema(Base):
+class TargetJobModel(Base):
     __tablename__ = "target_job"
 
     id = Column(Integer,primary_key = True, index = True)

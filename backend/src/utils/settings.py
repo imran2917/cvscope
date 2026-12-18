@@ -10,6 +10,5 @@ class Settings(BaseSettings):
     ALGORITHM : str
     EXP_TIME : str
 
-
 settings = Settings()
 

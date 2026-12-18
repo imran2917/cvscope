@@ -1,4 +1,4 @@
-from backend.src.utils.db import Base
+from src.utils.db import Base
 from sqlalchemy import Column, String, Boolean, Integer
 
 class UserModel(Base):
