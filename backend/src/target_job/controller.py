@@ -11,6 +11,7 @@ def create_target_job(body: TargetJobSchema, db: Session, user: UserModel):
 
     new_job = TargetJobModel(
         role_title=data["role_title"],
+        seniority_level = data["seniority_level"],
         role_description=data["role_description"],
         role_skills=data["role_skills"],
         target_job_descriptions=data["target_job_descriptions"],

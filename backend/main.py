@@ -5,6 +5,7 @@ from src.target_job.models import TargetJobModel
 from src.target_job.router import job_routes
 from src.user.router import user_routes
 from src.profile.router import profile_routes
+from src.interview.router import interview_routes
 
 
 
@@ -28,3 +29,5 @@ app.include_router(job_routes)
 app.include_router(user_routes)
 # profile routes 
 app.include_router(profile_routes)
+# ai interview routes 
+app.include_router(interview_routes)

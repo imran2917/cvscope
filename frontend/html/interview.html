@@ -1,0 +1,295 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>AI Interview | CVScope</title>
+
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/responsive.css">
+    <link rel="icon" type="image/x-icon" href="../images/favicon.ico">
+</head>
+
+<body>
+
+    <div class="dashboard-layout">
+
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+
+            <div class="sidebar-brand">
+                <a href="../index.html" class="brand-logo">
+                    <span class="brand-symbol">C</span>
+                    <span>CV<span class="brand-highlight">Scope</span></span>
+                </a>
+                <p class="brand-caption">CAREER PREPARATION</p>
+            </div>
+
+            <div class="sidebar-menu">
+
+                <p class="menu-label">WORKSPACE</p>
+
+                <nav class="sidebar-nav">
+
+                    <a href="dashboard.html" class="nav-link">
+                        <span class="nav-icon">⌂</span>
+                        <span>Overview</span>
+                    </a>
+
+                    <a href="profile.html" class="nav-link">
+                        <span class="nav-icon">👤</span>
+                        <span>Profile</span>
+                    </a>
+
+                    <a href="target-job.html" class="nav-link">
+                        <span class="nav-icon">◎</span>
+                        <span>Target Job</span>
+                    </a>
+
+                    <a href="#" class="nav-link">
+                        <span class="nav-icon">▤</span>
+                        <span>Resume Analysis</span>
+                    </a>
+
+                    <a href="#" class="nav-link">
+                        <span class="nav-icon">◈</span>
+                        <span>Skill Gap Analysis</span>
+                    </a>
+
+                    <a href="interview.html" class="nav-link active">
+                        <span class="nav-icon">✧</span>
+                        <span>AI Interview</span>
+                        <span class="nav-badge">AI</span>
+                    </a>
+
+                    <a href="#" class="nav-link">
+                        <span class="nav-icon">◷</span>
+                        <span>Interview History</span>
+                    </a>
+
+                    <a href="#" class="nav-link">
+                        <span class="nav-icon">▥</span>
+                        <span>Progress Tracking</span>
+                    </a>
+
+                </nav>
+
+                <p class="menu-label second-menu-label">PREFERENCES</p>
+
+                <nav class="sidebar-nav">
+
+                    <a href="#" class="nav-link">
+                        <span class="nav-icon">⚙</span>
+                        <span>Settings</span>
+                    </a>
+
+                </nav>
+
+            </div>
+
+            <div class="sidebar-bottom">
+
+                <div class="sidebar-help">
+                    <div class="help-icon">?</div>
+                    <div>
+                        <h4>Need help?</h4>
+                        <p>Visit our support center.</p>
+                    </div>
+                </div>
+
+                <div class="sidebar-profile">
+
+                    <div class="profile-avatar">C</div>
+
+                    <div class="profile-info">
+                        <h4>Candidate</h4>
+                        <p>Free Account</p>
+                    </div>
+
+                    <a href="#" class="profile-menu" aria-label="Profile options">
+                        ⋯
+                    </a>
+
+                </div>
+
+                <a href="#" class="logout-link">
+                    <span class="nav-icon">↪</span>
+                    <span>Logout</span>
+                </a>
+
+            </div>
+
+        </aside>
+
+
+        <!-- MAIN AREA -->
+        <main class="dashboard-main">
+
+            <!-- TOPBAR -->
+            <header class="dashboard-header">
+
+                <div class="header-title">
+                    <p class="header-breadcrumb">Workspace / AI Interview</p>
+                    <h1>AI Interview</h1>
+                </div>
+
+            </header>
+
+
+            <!-- DASHBOARD CONTENT -->
+            <div class="dashboard-content">
+
+                <!-- PAGE HEADING -->
+                <section class="section-heading">
+                    <div>
+                        <h2>Prepare for Your Interview</h2>
+                        <p>
+                            Select a target job to begin your personalized
+                            AI interview.
+                        </p>
+                    </div>
+                </section>
+
+
+                <!-- TARGET JOB SELECTION -->
+                <section class="dashboard-panel" id="interview-setup-panel">
+
+                    <div class="panel-heading">
+                        <div>
+                            <h2>Select Target Job</h2>
+                            <p>
+                                Choose the role you want to prepare for.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+
+                        <label for="interview-target-job">
+                            Target Job
+                        </label>
+
+                        <select id="interview-target-job" required>
+                            <option value="">
+                                Select a Target Job
+                            </option>
+                        </select>
+
+                    </div>
+                    <div class="target-job-preview" id="target-job-preview" hidden>
+
+                        <h3 id="preview-job-title"></h3>
+
+                        <p id="preview-seniority"></p>
+
+                        <p id="preview-job-description"></p>
+
+                        <h4>Required Skills</h4>
+                        <div id="preview-job-skills"></div>
+
+                        <h4>Job Responsibilities</h4>
+                        <ul id="preview-job-responsibilities"></ul>
+
+                    </div>
+                    <div class="interview-configuration">
+
+                        <h3>Interview Configuration</h3>
+
+                        <div class="form-group">
+                            <label for="interview-type">Interview Type</label>
+                            <select id="interview-type">
+                                <option value="technical">Technical</option>
+                                <option value="behavioral">Behavioral</option>
+                                <option value="mixed" selected>Mixed</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="interview-difficulty">Difficulty</label>
+                            <select id="interview-difficulty">
+                                <option value="easy">Easy</option>
+                                <option value="medium" selected>Medium</option>
+                                <option value="hard">Hard</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="interview-question-count">Number of Questions</label>
+                            <select id="interview-question-count">
+                                <option value="5">5 Questions</option>
+                                <option value="10" selected>10 Questions</option>
+                                <option value="15">15 Questions</option>
+                            </select>
+                        </div>
+
+                    </div>
+
+                    <button type="button" id="start-interview-button">
+                        Start Interview
+                    </button>
+
+                </section>
+
+                <!-- FUTURE INTERVIEW CONTENT WILL BE ADDED HERE -->
+
+
+<!-- LIVE INTERVIEW CHAT -->
+
+                <section class="dashboard-panel interview-chat-panel" id="interview-chat-panel" hidden>
+
+                    <div class="panel-heading">
+                        <div>
+                            <h2>AI Interview Conversation</h2>
+                            <p>Answer each question to continue your interview.</p>
+                        </div>
+
+                        <span id="interview-progress">Question 0/10</span>
+                    </div>
+
+                    <!-- CONVERSATION MESSAGES -->
+                    <div class="interview-messages" id="interview-messages">
+
+                    </div>
+
+                    <!-- ANSWER INPUT -->
+                    <div class="interview-chat-input">
+
+                        <textarea
+                            id="interview-answer"
+                            placeholder="Type your answer here..."
+                            rows="3"
+                        ></textarea>
+
+                        <button type="button" id="send-answer-button">
+                            Send
+                        </button>
+
+                    </div>
+
+                    <button type="button" id="end-interview-button">
+                        End Interview
+                    </button>
+
+                </section>
+
+                <footer class="dashboard-footer">
+                    <p>© 2026 CVScope. All rights reserved.</p>
+                    <p>Build your skills. Prepare for your future.</p>
+                </footer>
+
+            </div>
+
+        </main>
+
+    </div>
+<script src="../js/api.js"></script>
+<script src="../js/interview.js"></script>
+
+<script>
+    loadInterviewTargetJobs();
+</script>
+</body>
+</html>

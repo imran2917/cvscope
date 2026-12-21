@@ -7,6 +7,7 @@ const targetJobFormElement = document.getElementById("target-job-form-element");
 
 // Get input fields
 const roleTitleInput = document.getElementById("role-title");
+const seniorityLevelInput = document.getElementById("seniority-level");
 const roleDescriptionInput = document.getElementById("role-description");
 const roleSkillsInput = document.getElementById("role-skills");
 const jobDescriptionsInput = document.getElementById("target-job-descriptions");
@@ -70,6 +71,21 @@ function createTargetJobCard(job) {
         "target-job-title",
         job.role_title
     );
+    const seniorityName = {
+        intern: "Intern",
+        junior: "Junior",
+        associate: "Associate",
+        mid: "Mid-Level",
+        senior: "Senior",
+        lead: "Lead / Principal"
+    };
+    const seniority = createTextElement(
+        "span",
+        "target-job-seniority",
+        seniorityName[job.seniority_level] || job.seniority_level
+
+    )
+
 
     const status = createTextElement(
         "span",
@@ -87,9 +103,30 @@ function createTargetJobCard(job) {
         editTargetJob(job);
     });
 
-    cardHeader.appendChild(title);
-    cardHeader.appendChild(status);
-    cardHeader.appendChild(editButton);
+    const deleteButton = document.createElement("button")
+    deleteButton.className = "delete-target-job-button";
+    deleteButton.textContent = "Delete";
+
+    deleteButton.addEventListener("click", function () {
+        deleteTargetJob(job.id);
+    });
+    const titleGroup = document.createElement("div");
+    titleGroup.className = "target-job-title-group";
+
+    titleGroup.appendChild(title);
+    titleGroup.appendChild(seniority);
+
+    titleGroup.appendChild(status);
+
+    const actionGroup = document.createElement("div");
+    actionGroup.className = "target-job-action-group";
+
+    actionGroup.appendChild(editButton);
+    actionGroup.appendChild(deleteButton);
+
+    cardHeader.appendChild(titleGroup);
+    cardHeader.appendChild(actionGroup);
+
 
     // Role description
     const description = createTextElement(
@@ -168,6 +205,8 @@ function editTargetJob(job) {
 
     roleTitleInput.value = job.role_title;
 
+    seniorityLevelInput.value = job.seniority_level;
+
     roleDescriptionInput.value = job.role_description;
 
     roleSkillsInput.value = job.role_skills.join(", ");
@@ -177,6 +216,32 @@ function editTargetJob(job) {
     targetJobForm.style.display = "block";
 }
 
+// Delete a target job
+async function deleteTargetJob(jobId) {
+
+    const confirmDelete = confirm(
+        "Are you sure you want to delete this target job?"
+    );
+
+    if (!confirmDelete) {
+        return;
+    }
+
+    try {
+
+        await apiRequest("/job/delete_job/" + jobId, {
+            method: "DELETE"
+        });
+
+        await loadTargetJobs();
+
+        alert("Target Job deleted successfully!");
+
+    } catch (error) {
+
+        alert(error.message);
+    }
+}
 
 // Display saved target jobs
 function displayTargetJobs(jobs) {
@@ -205,9 +270,7 @@ function displayTargetJobs(jobs) {
 
 // Load saved jobs from backend
 async function loadTargetJobs() {
-
     try {
-
         const jobs = await apiRequest("/job/all_jobs");
 
         displayTargetJobs(jobs);
@@ -251,6 +314,7 @@ targetJobFormElement.addEventListener("submit", async function (event) {
     // Prepare data for backend
     const payload = {
         role_title: roleTitleInput.value.trim(),
+        seniority_level : seniorityLevelInput.value,
         role_description: roleDescriptionInput.value.trim(),
         role_skills: cleanSkills,
         target_job_descriptions: cleanDescriptions

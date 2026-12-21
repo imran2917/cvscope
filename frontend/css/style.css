@@ -2320,3 +2320,208 @@ footer > p {
     outline: 3px solid rgba(79, 70, 229, 0.3);
     outline-offset: 3px;
 }
+
+.target-job-seniority {
+    background: #eef2ff;
+    color: #4f46e5;
+    padding: 8px 16px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 600;
+    display: inline-block;
+}
+.target-job-title-group {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+.delete-target-job-button {
+    background: #dc2626;
+    color: #ffffff;
+    border: none;
+    padding: 9px 18px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    box-shadow: 0 2px 5px rgba(220, 38, 38, 0.18);
+}
+
+.delete-target-job-button:hover {
+    background: #b91c1c;
+    box-shadow: 0 4px 10px rgba(220, 38, 38, 0.25);
+    transform: translateY(-2px);
+}
+
+.delete-target-job-button:active {
+    transform: translateY(0);
+    box-shadow: none;
+}
+
+.target-job-action-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+
+
+/* AI INTERVIEW - TARGET JOB PREVIEW */
+
+#target-job-preview {
+    margin-top: 25px;
+    padding: 28px;
+    background: var(--surface-color, #ffffff);
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    box-shadow: 0 4px 15px rgba(15, 23, 42, 0.05);
+}
+
+#target-job-preview h3 {
+    font-size: 23px;
+    color: var(--text-color, #1e293b);
+    margin-bottom: 10px;
+}
+
+#preview-seniority {
+    display: inline-block;
+    padding: 6px 13px;
+    background: #eff6ff;
+    color: #2563eb;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 18px;
+}
+
+#preview-job-description {
+    color: #64748b;
+    font-size: 14px;
+    line-height: 1.8;
+    margin-bottom: 25px;
+}
+
+#target-job-preview h4 {
+    font-size: 15px;
+    color: var(--text-color, #1e293b);
+    margin: 20px 0 12px;
+}
+
+#preview-job-skills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+#preview-job-skills span {
+    padding: 8px 14px;
+    background: #f1f5f9;
+    color: #334155;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 500;
+}
+
+#preview-job-responsibilities {
+    padding-left: 20px;
+    color: #64748b;
+}
+
+#preview-job-responsibilities li {
+    padding: 5px 0;
+    font-size: 14px;
+    line-height: 1.7;
+}
+#start-interview-button {
+    margin-top: 25px;
+}
+
+/* INTERVIEW CONFIGURATION */
+
+.interview-configuration {
+    margin-top: 30px;
+    padding: 25px;
+    background: var(--background-color);
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+}
+
+.interview-configuration h3 {
+    font-size: 20px;
+    margin-bottom: 22px;
+    color: var(--text-color);
+}
+
+.interview-configuration .form-group {
+    margin-bottom: 18px;
+}
+
+.interview-configuration select {
+    width: 100%;
+}
+
+
+
+/* AI INTERVIEW CHAT */
+
+#interview-chat-panel[hidden] {
+    display: none !important;
+}
+
+.interview-chat-panel {
+    margin-top: 25px;
+}
+
+.interview-messages {
+    min-height: 300px;
+    max-height: 500px;
+    overflow-y: auto;
+    padding: 20px;
+    margin-top: 20px;
+    background: var(--background-color);
+    border: 1px solid var(--border-color, #e2e8f0);
+    border-radius: 12px;
+}
+
+.interview-message {
+    max-width: 80%;
+    padding: 15px;
+    margin-bottom: 18px;
+    border-radius: 12px;
+    line-height: 1.6;
+}
+
+.ai-message {
+    background: var(--surface-color);
+    border: 1px solid var(--border-color, #e2e8f0);
+    margin-right: auto;
+}
+
+.user-message {
+    background: var(--primary-color);
+    color: white;
+    margin-left: auto;
+}
+
+.interview-chat-input {
+    display: flex;
+    gap: 12px;
+    margin-top: 20px;
+    align-items: flex-end;
+}
+
+.interview-chat-input textarea {
+    flex: 1;
+    resize: vertical;
+    min-height: 60px;
+    padding: 14px;
+    border: 1px solid var(--border-color, #e2e8f0);
+    border-radius: 10px;
+    background: var(--surface-color);
+    color: var(--text-color);
+}
+
+#end-interview-button {
+    margin-top: 15px;
+}

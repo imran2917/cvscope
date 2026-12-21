@@ -14,9 +14,7 @@ class ProfileSchema(BaseModel):
         description="Professional Background and Career Goals"
     )
 
-
 class ProfileResponseSchema(BaseModel):
-
     model_config = ConfigDict(from_attributes=True)
 
     id: int

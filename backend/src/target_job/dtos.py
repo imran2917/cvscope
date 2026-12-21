@@ -10,6 +10,7 @@ class TargetJobSchema(BaseModel):
         min_length=2,
         description="Target Job Title"
     )
+    seniority_level : str = Field(..., description = "Target Job Experience ")
     role_description: str = Field(
         ...,
         min_length=10,
@@ -32,6 +33,7 @@ class TargetJobResponseSchema(BaseModel):
 
     id: int
     role_title: str
+    seniority_level : str | None = None
     role_description: str
     role_skills: List[str]
     target_job_descriptions: List[str]

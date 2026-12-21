@@ -6,6 +6,12 @@ from src.utils.settings import settings
 from src.user.models import UserModel
 from src.profile.models import ProfileModel
 from src.target_job.models import TargetJobModel
+from src.interview.models import (
+    InterviewModel,
+    InterviewMessageModel,
+    InterviewEvaluationModel,
+    InterviewReportModel
+)
 from src.utils.db import Base 
 
 
