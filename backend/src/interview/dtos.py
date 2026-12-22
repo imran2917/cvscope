@@ -30,13 +30,13 @@ class InterviewResponseSchema(BaseModel):
         "from_attributes": True
     }
 
-
 class InterviewMessageCreateSchema(BaseModel):
 
     interview_id: int
 
-    message: str
+    submission_id: str = Field(..., min_length=1, max_length=100)
 
+    message: str
 
 class InterviewStartSchema(BaseModel):
 

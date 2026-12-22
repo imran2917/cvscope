@@ -1,4 +1,3 @@
-
 import json
 
 from src.ai.llm import llm
@@ -10,12 +9,10 @@ def generate_final_report(state: InterviewState):
     candidate = state["candidate"]
     target_job = state["target_job"]
     interview = state["interview"]
-
     evaluation_history = state["evaluation_history"]
 
     # Calculate overall score
     if evaluation_history:
-
         total_score = 0
 
         for evaluation in evaluation_history:
@@ -24,7 +21,6 @@ def generate_final_report(state: InterviewState):
         overall_score = round(
             total_score / len(evaluation_history), 2
         )
-
     else:
         overall_score = 0
 
@@ -33,7 +29,6 @@ def generate_final_report(state: InterviewState):
     skill_counts = {}
 
     for evaluation in evaluation_history:
-
         skill_scores = evaluation.get("skill_scores", {})
 
         for skill, score in skill_scores.items():
@@ -48,12 +43,46 @@ def generate_final_report(state: InterviewState):
     skill_analysis = {}
 
     for skill in skill_totals:
-
         average = skill_totals[skill] / skill_counts[skill]
-
         skill_analysis[skill] = round(average, 2)
 
-    # Generate qualitative report
+    # Define the required JSON structure
+    report_schema = {
+        "type": "json_schema",
+        "json_schema": {
+            "name": "interview_report",
+            "strict": True,
+            "schema": {
+                "type": "object",
+                "properties": {
+                    "strengths": {
+                        "type": "array",
+                        "items": {"type": "string"}
+                    },
+                    "weaknesses": {
+                        "type": "array",
+                        "items": {"type": "string"}
+                    },
+                    "recommendations": {
+                        "type": "array",
+                        "items": {"type": "string"}
+                    },
+                    "summary": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "strengths",
+                    "weaknesses",
+                    "recommendations",
+                    "summary"
+                ],
+                "additionalProperties": False
+            }
+        }
+    }
+
+    # Prepare the report prompt
     prompt = f"""
     You are a professional AI interview assessor.
 
@@ -69,51 +98,39 @@ def generate_final_report(state: InterviewState):
     Evaluation History:
     {evaluation_history}
 
-    Generate the following:
+    Generate a final interview report.
 
-    1. Strengths based on actual answers.
-    2. Weaknesses based on actual answers.
-    3. Practical improvement recommendations.
-    4. A professional overall summary.
+    Include:
+    1. Candidate strengths based on actual answers.
+    2. Candidate weaknesses based on actual answers.
+    3. Practical recommendations for improvement.
+    4. A short overall summary.
 
-    Return this JSON structure:
+    Consider both the candidate profile and target job.
 
-    {{
-        "strengths": ["Strength 1"],
-        "weaknesses": ["Weakness 1"],
-        "recommendations": ["Recommendation 1"],
-        "summary": "Overall interview assessment."
-    }}
-
-    Rules:
-    - Do not invent candidate experience.
-    - Consider the target job requirements.
-    - Base everything on actual evaluations.
-    - Return all four fields.
-    - Return JSON only without Markdown.
+    Do not invent experience, skills, or achievements.
+    Base your report on the actual interview evaluations.
+    If there is insufficient evidence for a point, do not invent it.
     """
 
-    # Ask Groq to return valid JSON
+    # Ask Groq to generate the structured report
     json_llm = llm.bind(
-        response_format={"type": "json_object"}
+        response_format=report_schema,
+        reasoning_format="hidden"
     )
 
     response = json_llm.invoke(prompt)
 
-    # Convert JSON response into a dictionary
     qualitative_report = json.loads(response.content)
 
-    # Combine calculated scores and AI feedback
+    # Keep the existing final report structure
     final_report = {
         "overall_score": overall_score,
-        "strengths": qualitative_report.get("strengths", []),
-        "weaknesses": qualitative_report.get("weaknesses", []),
+        "strengths": qualitative_report["strengths"],
+        "weaknesses": qualitative_report["weaknesses"],
         "skill_analysis": skill_analysis,
-        "recommendations": qualitative_report.get("recommendations", []),
-        "summary": qualitative_report.get(
-            "summary",
-            "Report summary was not generated."
-        )
+        "recommendations": qualitative_report["recommendations"],
+        "summary": qualitative_report["summary"]
     }
 
     return {

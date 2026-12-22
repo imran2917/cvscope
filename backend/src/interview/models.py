@@ -32,7 +32,11 @@ class InterviewMessageModel(Base):
         ForeignKey("interview.id", ondelete="CASCADE"),
         nullable=False
     )
-
+    submission_id = Column(
+    String(100),
+    unique=True,
+    nullable=True
+)
     sender = Column(String(20), nullable=False)
 
     message = Column(String, nullable=False)

@@ -52,6 +52,7 @@ def save_user_message(
     return controller.save_user_message(
         interview_id=body.interview_id,
         message=body.message,
+        submission_id= body.submission_id,
         db=db,
         user=user
     )
