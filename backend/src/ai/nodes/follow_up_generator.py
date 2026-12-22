@@ -1,0 +1,60 @@
+from src.ai.llm import llm
+from src.ai.state import InterviewState
+
+def generate_follow_up(state: InterviewState):
+
+    question = state["current_question"]
+    answer = state["current_answer"]
+
+    evaluation = state["current_evaluation"]
+
+    target_job = state["target_job"]
+    candidate = state["candidate"]
+    interview = state["interview"]
+    conversation_history = state["conversation_history"]
+    prompt = f"""
+    You are an AI technical interviewer.
+
+    Generate one focused follow-up question.
+
+    Original Question:
+    {question}
+
+    Candidate Answer:
+    {answer}
+
+    Answer Evaluation:
+    {evaluation}
+
+    Candidate Profile:
+    {candidate}
+
+    Target Job:
+    {target_job}
+
+    Interview Type:
+    {interview["interview_type"]}
+
+    Difficulty:
+    {interview["difficulty"]}
+
+    Previous Conversation:
+    {conversation_history}
+
+    Instructions:
+    - Focus on weaknesses in the candidate's answer.
+    - Ask for clarification or deeper explanation.
+    - Keep the question relevant to the target job.
+    - Consider the candidate's skills and experience.
+    - Do not repeat the original question.
+    - Generate only one question.
+    - Do not include explanations or evaluation.
+    """
+
+    response = llm.invoke(prompt)
+    follow_up_question = response.content.strip()
+
+    return {
+        "current_question": follow_up_question,
+        "follow_up_count": state["follow_up_count"] + 1
+    }

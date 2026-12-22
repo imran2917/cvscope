@@ -24,3 +24,8 @@ class InterviewState(TypedDict):
     next_action: Optional[str]
 
     final_report: Optional[Dict[str, Any]]
+
+    evaluation_history: List[Dict[str, Any]]
+
+
+    

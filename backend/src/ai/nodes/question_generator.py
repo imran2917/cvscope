@@ -1,4 +1,3 @@
-
 from src.ai.llm import llm
 from src.ai.state import InterviewState
 
@@ -70,5 +69,11 @@ def generate_first_question(state: InterviewState):
 
     return {
         "current_question": question,
-        "question_number": 1
+        "question_number": 1,
+        "conversation_history": state["conversation_history"] + [
+            {
+                "sender": "assistant",
+                "message": question
+            }
+        ]
     }
