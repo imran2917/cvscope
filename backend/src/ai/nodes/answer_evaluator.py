@@ -39,8 +39,7 @@ def evaluate_answer(state: InterviewState):
     else:
 
         prompt = f"""
-        You are an experienced technical interviewer.
-
+        You are an experienced professional interviewer who evaluates both technical and behavioral interview answers.
         Evaluate the candidate's actual answer.
 
         Question:
@@ -62,11 +61,13 @@ def evaluate_answer(state: InterviewState):
         {history}
 
         Evaluate:
-        1. Technical correctness
-        2. Relevance
-        3. Explanation depth
-        4. Practical understanding
-        5. Relevant job skills
+        Evaluate:
+            1. Technical correctness or behavioral relevance, depending on the question.
+            2. Relevance to the target job.
+            3. Explanation depth and clarity.
+            4. Practical understanding and problem-solving ability.
+            5. Relevant skills required for the target job.
+            6. Answer quality according to the candidate's experience level.
 
         Rules:
         - Score must be between 0 and 100.

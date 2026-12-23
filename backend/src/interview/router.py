@@ -41,7 +41,7 @@ def start_interview(
         db=db,
         user=user
     )
-
+                    
 
 @interview_routes.post("/message")
 def save_user_message(
@@ -53,6 +53,19 @@ def save_user_message(
         interview_id=body.interview_id,
         message=body.message,
         submission_id= body.submission_id,
+        db=db,
+        user=user
+    )
+
+
+
+
+@interview_routes.get("/history")
+def get_interview_history(
+    db: Session = Depends(get_db),
+    user: UserModel = Depends(is_authenticated)
+):
+    return controller.get_interview_history(
         db=db,
         user=user
     )

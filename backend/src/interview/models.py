@@ -9,8 +9,7 @@ class InterviewModel(Base):
     user_id = Column(Integer, ForeignKey("user_table.id", ondelete="CASCADE"), nullable=False)
 
     target_job_id = Column(Integer, ForeignKey("target_job.id", ondelete="CASCADE"), nullable= False)
-    interview_type = Column(String(50), nullable = False)
-    difficulty = Column(String(20), nullable=False)
+    experience_level = Column(String(20), nullable=False)
     question_count = Column(Integer, nullable = False)
 
     status = Column(String(20), default = "pending")
@@ -46,9 +45,6 @@ class InterviewMessageModel(Base):
         server_default=func.now(),
         nullable=False
     )
-
-
-
 
 
 class InterviewEvaluationModel(Base):

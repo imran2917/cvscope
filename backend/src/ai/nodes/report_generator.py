@@ -84,8 +84,7 @@ def generate_final_report(state: InterviewState):
 
     # Prepare the report prompt
     prompt = f"""
-    You are a professional AI interview assessor.
-
+    You are a professional AI interview assessor who evaluates both technical and behavioral interview performance.
     Candidate Profile:
     {candidate}
 
@@ -101,10 +100,12 @@ def generate_final_report(state: InterviewState):
     Generate a final interview report.
 
     Include:
-    1. Candidate strengths based on actual answers.
-    2. Candidate weaknesses based on actual answers.
-    3. Practical recommendations for improvement.
-    4. A short overall summary.
+    Include:
+    1. Candidate strengths based on actual technical and behavioral answers.
+    2. Candidate weaknesses based on actual technical and behavioral answers.
+    3. Practical recommendations related to the target job requirements.
+    4. A short overall summary of the candidate's interview performance.
+    5. Consider the candidate's experience level when assessing performance.
 
     Consider both the candidate profile and target job.
 

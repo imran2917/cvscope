@@ -131,91 +131,91 @@ function displayMessage(sender, message) {
 
 // Display answer evaluation
 
-function displayEvaluation(evaluation) {
+// function displayEvaluation(evaluation) {
 
-    if (!evaluation) {
-        return;
-    }
+//     if (!evaluation) {
+//         return;
+//     }
 
-    const messagesContainer = document.getElementById("interview-messages");
+//     const messagesContainer = document.getElementById("interview-messages");
 
-    const evaluationContainer = document.createElement("div");
+//     const evaluationContainer = document.createElement("div");
 
-    evaluationContainer.className = "interview-message ai-message";
+//     evaluationContainer.className = "interview-message ai-message";
 
-    const heading = document.createElement("h3");
-    heading.textContent = "Answer Evaluation";
+//     const heading = document.createElement("h3");
+//     heading.textContent = "Answer Evaluation";
 
-    const score = document.createElement("p");
-    score.textContent = "Score: " + evaluation.score + "/100";
+//     const score = document.createElement("p");
+//     score.textContent = "Score: " + evaluation.score + "/100";
 
-    const feedback = document.createElement("p");
-    feedback.textContent = evaluation.feedback || "";
+//     const feedback = document.createElement("p");
+//     feedback.textContent = evaluation.feedback || "";
 
-    evaluationContainer.appendChild(heading);
-    evaluationContainer.appendChild(score);
-    evaluationContainer.appendChild(feedback);
+//     evaluationContainer.appendChild(heading);
+//     evaluationContainer.appendChild(score);
+//     evaluationContainer.appendChild(feedback);
 
-    const strengthsHeading = document.createElement("h4");
-    strengthsHeading.textContent = "Strengths";
+//     const strengthsHeading = document.createElement("h4");
+//     strengthsHeading.textContent = "Strengths";
 
-    evaluationContainer.appendChild(strengthsHeading);
+//     evaluationContainer.appendChild(strengthsHeading);
 
-    const strengthsList = document.createElement("ul");
+//     const strengthsList = document.createElement("ul");
 
-    const strengths = evaluation.strengths || [];
+//     const strengths = evaluation.strengths || [];
 
-    for (let i = 0; i < strengths.length; i++) {
+//     for (let i = 0; i < strengths.length; i++) {
 
-        const item = document.createElement("li");
+//         const item = document.createElement("li");
 
-        item.textContent = strengths[i];
+//         item.textContent = strengths[i];
 
-        strengthsList.appendChild(item);
-    }
+//         strengthsList.appendChild(item);
+//     }
 
-    evaluationContainer.appendChild(strengthsList);
+//     evaluationContainer.appendChild(strengthsList);
 
-    const improvementsHeading = document.createElement("h4");
-    improvementsHeading.textContent = "Areas to Improve";
+//     const improvementsHeading = document.createElement("h4");
+//     improvementsHeading.textContent = "Areas to Improve";
 
-    evaluationContainer.appendChild(improvementsHeading);
+//     evaluationContainer.appendChild(improvementsHeading);
 
-    const improvementsList = document.createElement("ul");
+//     const improvementsList = document.createElement("ul");
 
-    const improvements = evaluation.improvements || [];
+//     const improvements = evaluation.improvements || [];
 
-    for (let i = 0; i < improvements.length; i++) {
+//     for (let i = 0; i < improvements.length; i++) {
 
-        const item = document.createElement("li");
+//         const item = document.createElement("li");
 
-        item.textContent = improvements[i];
+//         item.textContent = improvements[i];
 
-        improvementsList.appendChild(item);
-    }
+//         improvementsList.appendChild(item);
+//     }
 
-    evaluationContainer.appendChild(improvementsList);
+//     evaluationContainer.appendChild(improvementsList);
 
-    const skillScores = evaluation.skill_scores || {};
+//     const skillScores = evaluation.skill_scores || {};
 
-    const skillsHeading = document.createElement("h4");
-    skillsHeading.textContent = "Skill Scores";
+//     const skillsHeading = document.createElement("h4");
+//     skillsHeading.textContent = "Skill Scores";
 
-    evaluationContainer.appendChild(skillsHeading);
+//     evaluationContainer.appendChild(skillsHeading);
 
-    for (const skill in skillScores) {
+//     for (const skill in skillScores) {
 
-        const skillItem = document.createElement("p");
+//         const skillItem = document.createElement("p");
 
-        skillItem.textContent = skill + ": " + skillScores[skill] + "/100";
+//         skillItem.textContent = skill + ": " + skillScores[skill] + "/100";
 
-        evaluationContainer.appendChild(skillItem);
-    }
+//         evaluationContainer.appendChild(skillItem);
+//     }
 
-    messagesContainer.appendChild(evaluationContainer);
+//     messagesContainer.appendChild(evaluationContainer);
 
-    messagesContainer.scrollTop = messagesContainer.scrollHeight;
-}
+//     messagesContainer.scrollTop = messagesContainer.scrollHeight;
+// }
 
 
 // Start interview
@@ -243,9 +243,7 @@ async function startInterview() {
 
                 target_job_id: Number(selectedJobId),
 
-                interview_type: document.getElementById("interview-type").value,
-
-                difficulty: document.getElementById("interview-difficulty").value,
+                experience_level: document.getElementById("interview-experience-level").value,
 
                 question_count: Number(
                     document.getElementById("interview-question-count").value
@@ -363,7 +361,7 @@ async function sendAnswer() {
 
         displayMessage("user", pendingAnswer);
 
-        displayEvaluation(response.evaluation);
+        // displayEvaluation(response.evaluation);
 
         // Clear submission data after success
 

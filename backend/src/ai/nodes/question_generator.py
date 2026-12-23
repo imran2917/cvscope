@@ -9,7 +9,7 @@ def generate_first_question(state: InterviewState):
     interview = state["interview"]
 
     prompt = f"""
-    You are a professional technical interviewer.
+    You are a professional  interviewer.
 
     Your task is to generate the first interview question.
 
@@ -45,11 +45,9 @@ def generate_first_question(state: InterviewState):
 
     INTERVIEW SETTINGS:
 
-    Interview Type:
-    {interview.get("interview_type")}
-
-    Difficulty:
-    {interview.get("difficulty")}
+   
+    Experience:
+    {interview.get("experience_level")}
 
 
     INSTRUCTIONS:
@@ -57,10 +55,11 @@ def generate_first_question(state: InterviewState):
     1. Generate exactly ONE interview question.
     2. Personalize it using the candidate's profile.
     3. Make it relevant to the selected target job.
-    4. Follow the selected interview type and difficulty.
-    5. Do not provide the answer.
-    6. Do not generate multiple questions.
-    7. Return only the interview question.
+    4. Adjust the question according to the candidate's experience level.
+    5. Generate a technical or behavioral question based on the target job requirements.
+    6. Do not provide the answer.
+    7. Do not generate multiple questions.
+    8. Return only the interview question.
     """
 
     response = llm.invoke(prompt)

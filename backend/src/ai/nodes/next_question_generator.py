@@ -13,7 +13,7 @@ def generate_next_question(state: InterviewState):
     question_number = state["question_number"]
 
     prompt = f"""
-    You are a professional technical interviewer.
+    You are a professional  interviewer.
 
     Generate the next main interview question.
 
@@ -23,11 +23,10 @@ def generate_next_question(state: InterviewState):
     Target Job:
     {target_job}
 
-    Interview Type:
-    {interview["interview_type"]}
 
-    Difficulty:
-    {interview["difficulty"]}
+
+    Experience Level:
+    {interview.get("experience_level")}
 
     Previous Conversation:
     {conversation_history}
@@ -39,7 +38,8 @@ def generate_next_question(state: InterviewState):
     - Generate exactly ONE new interview question.
     - Make it relevant to the target job.
     - Consider the candidate's profile and skills.
-    - Follow the interview type and difficulty.
+    - Adjust the question according to the candidate's experience level.
+    - Generate a technical or behavioral question based on the target job requirements.
     - Avoid repeating previous questions.
     - Return only the question.
     """

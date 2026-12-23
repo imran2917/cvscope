@@ -13,8 +13,7 @@ def generate_follow_up(state: InterviewState):
     interview = state["interview"]
     conversation_history = state["conversation_history"]
     prompt = f"""
-    You are an AI technical interviewer.
-
+    You are an AI professional interviewer who conducts both technical and behavioral interviews.
     Generate one focused follow-up question.
 
     Original Question:
@@ -32,11 +31,10 @@ def generate_follow_up(state: InterviewState):
     Target Job:
     {target_job}
 
-    Interview Type:
-    {interview["interview_type"]}
 
-    Difficulty:
-    {interview["difficulty"]}
+
+    Experience Level:
+    {interview.get("experience_level")}
 
     Previous Conversation:
     {conversation_history}

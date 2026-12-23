@@ -6,22 +6,18 @@ class InterviewCreateSchema(BaseModel):
 
     target_job_id: int
 
-    interview_type: Literal["technical", "behavioral", "mixed"]
-
-    difficulty: Literal["easy", "medium", "hard"]
+    experience_level: Literal["fresher", "intermediate", "experienced"]
 
     question_count: int = Field(..., ge=1, le=30)
 
+
 from datetime import datetime
-
-
 class InterviewResponseSchema(BaseModel):
 
     id: int
     user_id: int
     target_job_id: int
-    interview_type: str
-    difficulty: str
+    experience_level: str
     question_count: int
     status: str
     created_at: datetime

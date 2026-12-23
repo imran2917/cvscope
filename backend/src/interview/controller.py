@@ -15,9 +15,9 @@ from src.target_job.models import TargetJobModel
 from src.user.models import UserModel
 from src.ai.graph import interview_graph
 
-
+# This would execute when would hid the endpoint of the start interview and then inter wold create and saved in the database 
 def create_interview(body: InterviewCreateSchema, db: Session, user: UserModel):
-
+    # first of all we would check that the target job exist in the database or not
     target_job = db.query(TargetJobModel).filter(
         TargetJobModel.id == body.target_job_id,
         TargetJobModel.user_id == user.id
@@ -29,8 +29,7 @@ def create_interview(body: InterviewCreateSchema, db: Session, user: UserModel):
     new_interview = InterviewModel(
         user_id=user.id,
         target_job_id=body.target_job_id,
-        interview_type=body.interview_type,
-        difficulty=body.difficulty,
+        experience_level=body.experience_level,
         question_count=body.question_count,
         status="pending"
     )
@@ -104,8 +103,7 @@ def get_interview_context(interview, profile, target_job, messages):
         },
         "interview": {
             "interview_id": interview.id,
-            "interview_type": interview.interview_type,
-            "difficulty": interview.difficulty,
+            "experience_level": interview.experience_level,
             "question_count": interview.question_count
         },
         "conversation_history": [
@@ -525,3 +523,49 @@ def save_user_message(interview_id, message, submission_id, db, user):
         "evaluation": evaluation,
         "report": report
     }
+
+
+
+def get_interview_history(db, user):
+
+    interviews = db.query(
+        InterviewModel,
+        TargetJobModel.role_title,
+        InterviewReportModel.overall_score
+    ).join(
+        TargetJobModel,
+        InterviewModel.target_job_id == TargetJobModel.id
+    ).outerjoin(
+        InterviewReportModel,
+        InterviewModel.id == InterviewReportModel.interview_id
+    ).filter(
+        InterviewModel.user_id == user.id,
+        InterviewModel.status.in_(["pending", "completed"])
+    ).order_by(
+        InterviewModel.created_at.desc()
+    ).all()
+
+    history = []
+
+    for interview, role_title, overall_score in interviews:
+
+        if interview.status == "completed":
+            completed_questions = interview.question_count
+            progress = 100
+        else:
+            completed_questions = 0
+            progress = 0
+
+        history.append({
+            "interview_id": interview.id,
+            "role_title": role_title,
+            "experience_level": interview.experience_level,
+            "question_count": interview.question_count,
+            "completed_questions": completed_questions,
+            "progress": progress,
+            "status": interview.status,
+            "created_at": interview.created_at,
+            "overall_score": overall_score
+        })
+
+    return history
