@@ -13,3 +13,4 @@ pwdlib[argon2]
 sqlalchemy
 pydantic
 pydantic-settings
+langgraph-checkpoint-sqlite

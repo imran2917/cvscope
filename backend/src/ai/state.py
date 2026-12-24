@@ -1,6 +1,5 @@
 from typing import TypedDict, List, Dict, Any, Optional
 
-
 class InterviewState(TypedDict):
 
     candidate: Dict[str, Any]

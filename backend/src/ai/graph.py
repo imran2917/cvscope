@@ -81,3 +81,4 @@ checkpointer.setup()
 
 # Compile the workflow
 interview_graph = workflow.compile(checkpointer=checkpointer)
+print(interview_graph)
