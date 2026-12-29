@@ -8,7 +8,7 @@ class InterviewCreateSchema(BaseModel):
 
     experience_level: Literal["fresher", "intermediate", "experienced"]
 
-    question_count: int = Field(..., ge=1, le=30)
+    question_count: int = Field(..., ge=10, le=30)
 
 
 from datetime import datetime

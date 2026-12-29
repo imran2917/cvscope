@@ -1,10 +1,12 @@
-
-/* Main Page */
+/* ==============================
+   Interview History Page
+================================ */
 
 .interview-history-page {
-    max-width: 1100px;
-    margin: 30px auto;
+    max-width: 1150px;
+    margin: 25px auto;
     padding: 20px;
+    box-sizing: border-box;
 }
 
 .history-header {
@@ -12,54 +14,100 @@
 }
 
 .history-header h1 {
-    font-size: 30px;
-    margin-bottom: 8px;
+    font-size: 28px;
+    font-weight: 700;
     color: #172033;
+    margin-bottom: 8px;
 }
 
 .history-header p {
     color: #64748b;
+    font-size: 15px;
 }
 
 
-/* Statistics Cards */
+/* ==============================
+   Statistics
+================================ */
 
 .history-stats {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
-    gap: 20px;
+    gap: 18px;
     margin-bottom: 40px;
 }
 
 .stat-card {
     background: #ffffff;
-    padding: 24px;
-    border: 1px solid #e5eaf2;
-    border-radius: 14px;
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.04);
+    border: 1px solid #e8edf5;
+    border-radius: 16px;
+    padding: 22px;
+    box-shadow: 0 4px 15px rgba(15, 23, 42, 0.04);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.stat-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 25px rgba(15, 23, 42, 0.07);
+}
+
+.stat-icon {
+    width: 42px;
+    height: 42px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+    font-size: 21px;
+    font-weight: 700;
+    margin-bottom: 16px;
+}
+
+.blue-icon {
+    background: #eff6ff;
+    color: #2563eb;
+}
+
+.orange-icon {
+    background: #fff7ed;
+    color: #ea580c;
+}
+
+.green-icon {
+    background: #f0fdf4;
+    color: #16a34a;
+}
+
+.purple-icon {
+    background: #f5f3ff;
+    color: #7c3aed;
 }
 
 .stat-card p {
     color: #64748b;
-    font-size: 14px;
-    margin-bottom: 12px;
+    font-size: 13px;
+    margin-bottom: 8px;
 }
 
 .stat-card h2 {
     color: #172033;
-    font-size: 28px;
+    font-size: 27px;
+    font-weight: 700;
     margin: 0;
 }
 
 
-/* History Sections */
+/* ==============================
+   History Sections
+================================ */
 
 .history-section {
-    margin-bottom: 40px;
+    margin-bottom: 42px;
 }
 
 .history-section h2 {
-    font-size: 22px;
+    font-size: 21px;
+    font-weight: 700;
     color: #172033;
     margin-bottom: 20px;
 }
@@ -68,19 +116,25 @@
 #completed-interviews {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 20px;
+    gap: 22px;
 }
 
 
-/* Interview Cards */
+/* ==============================
+   Interview Cards
+================================ */
 
 .history-card {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
     background: #ffffff;
-    border: 1px solid #e5eaf2;
-    border-radius: 16px;
+    border: 1px solid #e8edf5;
+    border-radius: 17px;
     padding: 24px;
     box-shadow: 0 5px 20px rgba(15, 23, 42, 0.04);
     transition: transform 0.2s ease, box-shadow 0.2s ease;
+    box-sizing: border-box;
 }
 
 .history-card:hover {
@@ -91,28 +145,17 @@
 .card-top {
     display: flex;
     justify-content: space-between;
-    align-items: flex-start;
+    align-items: center;
     gap: 12px;
-    margin-bottom: 25px;
+    margin-bottom: 24px;
 }
 
 .card-label {
-    display: block;
     color: #64748b;
     font-size: 11px;
     font-weight: 700;
-    letter-spacing: 1px;
-    margin-bottom: 9px;
+    letter-spacing: 0.8px;
 }
-
-.card-top h3 {
-    color: #172033;
-    font-size: 20px;
-    margin: 0;
-}
-
-
-/* Status Badges */
 
 .status-badge {
     padding: 7px 12px;
@@ -132,45 +175,60 @@
     color: #15803d;
 }
 
-
-/* Card Details */
+.card-title {
+    color: #172033;
+    font-size: 20px;
+    font-weight: 700;
+    margin: 0 0 20px;
+    overflow-wrap: anywhere;
+}
 
 .card-details {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 15px;
-    margin-bottom: 25px;
+    gap: 12px;
+    margin-bottom: 22px;
 }
 
-.card-details div,
-.score-section div:first-child {
-    display: flex;
-    flex-direction: column;
-    gap: 7px;
+.card-detail-item {
+    background: #f8fafc;
+    border: 1px solid #edf1f6;
+    border-radius: 11px;
+    padding: 13px;
+    min-width: 0;
 }
 
-.card-details span,
-.score-section span {
+.card-detail-item span {
+    display: block;
     color: #64748b;
-    font-size: 13px;
+    font-size: 12px;
+    margin-bottom: 7px;
 }
 
-.card-details strong {
+.card-detail-item strong {
+    display: block;
     color: #172033;
     font-size: 15px;
+    font-weight: 600;
     text-transform: capitalize;
+    overflow-wrap: anywhere;
 }
 
 
-/* Progress Bar */
+/* ==============================
+   Progress and Scores
+================================ */
 
 .progress-section {
-    margin-top: 10px;
+    margin-top: auto;
+    margin-bottom: 22px;
 }
 
 .progress-info {
     display: flex;
     justify-content: space-between;
+    align-items: center;
+    gap: 10px;
     margin-bottom: 10px;
 }
 
@@ -203,14 +261,18 @@
     background: #16a34a;
 }
 
-
-/* Completed Score */
-
 .score-section {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 18px;
+    gap: 12px;
+    margin-top: auto;
+    margin-bottom: 12px;
+}
+
+.score-section > span:first-child {
+    color: #64748b;
+    font-size: 13px;
 }
 
 .score-value {
@@ -220,220 +282,611 @@
 }
 
 
-/* Empty Message */
+/* ==============================
+   Card Buttons
+================================ */
+
+.card-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.card-actions button {
+    min-height: 46px;
+    border: none;
+    border-radius: 9px;
+    padding: 11px 16px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.card-actions button:hover {
+    transform: translateY(-1px);
+}
+
+.continue-button,
+.view-report-button {
+    flex: 1;
+    background: #2563eb;
+    color: #ffffff;
+}
+
+.continue-button:hover,
+.view-report-button:hover {
+    background: #1d4ed8;
+}
+
+.delete-button {
+    background: #fff1f2;
+    color: #dc2626;
+}
+
+.delete-button:hover {
+    background: #ffe4e6;
+}
+
+
+/* ==============================
+   Empty State
+================================ */
 
 .empty-message {
     background: #ffffff;
-    padding: 25px;
+    padding: 35px 20px;
     border: 1px dashed #cbd5e1;
-    border-radius: 12px;
+    border-radius: 14px;
     color: #64748b;
     text-align: center;
     grid-column: 1 / -1;
 }
 
 
-/* Responsive Design */
+/* ==============================
+   Report Modal
+================================ */
 
-@media (max-width: 900px) {
+.report-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 35px 15px;
+    background: rgba(15, 23, 42, 0.65);
+    backdrop-filter: blur(4px);
+    overflow-y: auto;
+}
 
+.report-container {
+    width: 100%;
+    max-width: 850px;
+    background: #ffffff;
+    border-radius: 18px;
+    padding: 30px;
+    box-sizing: border-box;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+}
+
+.report-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.report-header h2 {
+    color: #172033;
+    font-size: 25px;
+    margin: 0;
+}
+
+.close-report-button {
+    background: #2563eb;
+    color: #ffffff;
+    border: none;
+    border-radius: 9px;
+    padding: 12px 19px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.close-report-button:hover {
+    background: #1d4ed8;
+}
+
+.report-score-card {
+    background: linear-gradient(135deg, #eff6ff, #f5f3ff);
+    border: 1px solid #e0e7ff;
+    border-radius: 15px;
+    padding: 23px;
+    margin-bottom: 22px;
+}
+
+.report-score-card span {
+    display: block;
+    color: #64748b;
+    font-size: 14px;
+    margin-bottom: 8px;
+}
+
+.report-score-card strong {
+    color: #2563eb;
+    font-size: 36px;
+    font-weight: 800;
+}
+
+.report-section {
+    background: #ffffff;
+    border: 1px solid #e8edf5;
+    border-radius: 14px;
+    padding: 21px;
+    margin-bottom: 18px;
+}
+
+.report-section h3 {
+    color: #172033;
+    font-size: 18px;
+    margin: 0 0 15px;
+}
+
+.report-section p {
+    color: #475569;
+    font-size: 14px;
+    line-height: 1.7;
+    margin: 0;
+}
+
+.report-list {
+    padding-left: 20px;
+    margin: 0;
+}
+
+.report-list li {
+    color: #475569;
+    font-size: 14px;
+    line-height: 1.7;
+    margin-bottom: 8px;
+}
+
+
+/* Skill Progress */
+
+.skill-item {
+    margin-bottom: 17px;
+}
+
+.skill-info {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 8px;
+}
+
+.skill-info strong {
+    color: #334155;
+    font-size: 14px;
+}
+
+.skill-info span {
+    color: #2563eb;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.skill-track {
+    height: 8px;
+    background: #edf1f7;
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+.skill-fill {
+    height: 100%;
+    background: #2563eb;
+    border-radius: 20px;
+}
+
+
+/* Communication Metrics */
+
+.communication-metrics {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 12px;
+}
+
+.metric-card {
+    background: #f8fafc;
+    border: 1px solid #e8edf5;
+    border-radius: 12px;
+    padding: 14px 9px;
+    text-align: center;
+}
+
+.metric-card span {
+    display: block;
+    color: #64748b;
+    font-size: 12px;
+    margin-bottom: 9px;
+    text-transform: capitalize;
+}
+
+.metric-card strong {
+    color: #2563eb;
+    font-size: 20px;
+}
+
+
+/* Individual Evaluations */
+
+.communication-evaluation-card {
+    background: #f8fafc;
+    border: 1px solid #e8edf5;
+    border-radius: 13px;
+    padding: 18px;
+    margin-bottom: 14px;
+}
+
+.communication-evaluation-card h4 {
+    color: #172033;
+    font-size: 15px;
+    margin: 0 0 12px;
+}
+
+.communication-answer {
+    color: #475569;
+    font-size: 14px;
+    line-height: 1.7;
+    margin-bottom: 15px;
+}
+
+.communication-feedback {
+    background: #eff6ff;
+    border-left: 3px solid #2563eb;
+    border-radius: 6px;
+    padding: 12px;
+    color: #334155;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+
+/* ==============================
+   Responsive
+================================ */
+
+@media (max-width: 1000px) {
     .history-stats {
         grid-template-columns: repeat(2, 1fr);
     }
 
+    .communication-metrics {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}
+
+@media (max-width: 700px) {
     #pending-interviews,
     #completed-interviews {
         grid-template-columns: 1fr;
     }
 
+    .report-container {
+        padding: 22px 17px;
+    }
+
+    .report-header h2 {
+        font-size: 21px;
+    }
 }
 
 @media (max-width: 500px) {
-
-    .history-stats {
-        grid-template-columns: 1fr;
-    }
-
     .interview-history-page {
         padding: 12px;
     }
 
+    .history-stats {
+        gap: 12px;
+    }
+
+    .stat-card {
+        padding: 16px;
+    }
+
+    .stat-card h2 {
+        font-size: 23px;
+    }
+
     .history-card {
         padding: 18px;
     }
 
-    .card-top h3 {
-        font-size: 17px;
+    .card-actions {
+        flex-direction: column;
     }
 
+    .card-actions button {
+        width: 100%;
+    }
+
+    .communication-metrics {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .report-modal {
+        padding: 12px 8px;
+    }
+
+    .report-score-card strong {
+        font-size: 30px;
+    }
 }
 
+/* =================================
+   INTERVIEW REPORT MODAL
+================================= */
 
-/* Improved Interview Card Alignment */
-
-.history-card {
+.report-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
     display: flex;
-    flex-direction: column;
-    min-height: 270px;
-    padding: 24px;
-    box-sizing: border-box;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 35px 15px;
+    background: rgba(15, 23, 42, 0.72);
+    backdrop-filter: blur(5px);
+    overflow-y: auto;
 }
 
-/* Card Header */
+.report-container {
+    width: 100%;
+    max-width: 850px;
+    margin: auto;
+    padding: 32px;
+    background: #ffffff;
+    color: #172033;
+    border-radius: 20px;
+    box-shadow: 0 25px 70px rgba(0, 0, 0, 0.2);
+}
 
-.card-top {
+/* Header */
+
+.report-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
     gap: 15px;
-    min-height: 65px;
-    margin-bottom: 24px;
+    padding-bottom: 22px;
+    border-bottom: 1px solid #e8edf4;
 }
 
-.card-top > div {
-    flex: 1;
-    min-width: 0;
-}
-
-.card-top h3 {
-    font-size: 19px;
-    line-height: 1.4;
+.report-header h2 {
     margin: 0;
-    overflow-wrap: anywhere;
+    font-size: 25px;
+    color: #172033;
 }
 
-.card-label {
+.close-report-button {
+    border: none;
+    border-radius: 9px;
+    padding: 11px 20px;
+    background: #2563eb;
+    color: white;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.close-report-button:hover {
+    background: #1d4ed8;
+}
+
+/* Overall Score */
+
+.report-score-card {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin: 24px 0;
+    padding: 24px;
+    background: linear-gradient(135deg, #eff6ff, #eef2ff);
+    border: 1px solid #dbeafe;
+    border-radius: 15px;
+}
+
+.report-score-card span {
+    color: #475569;
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.report-score-card strong {
+    color: #2563eb;
+    font-size: 34px;
+    font-weight: 750;
+}
+
+/* Report Sections */
+
+.report-section {
+    margin-top: 22px;
+    padding: 22px;
+    background: #ffffff;
+    border: 1px solid #e8edf4;
+    border-radius: 14px;
+}
+
+.report-section h3 {
+    margin: 0 0 16px;
+    color: #172033;
+    font-size: 18px;
+}
+
+.report-section p {
+    color: #64748b;
+    font-size: 14px;
+    line-height: 1.8;
+    margin: 0;
+}
+
+/* Report Lists */
+
+.report-list {
+    padding-left: 20px;
+    margin: 0;
+}
+
+.report-list li {
+    color: #475569;
+    font-size: 14px;
+    line-height: 1.8;
     margin-bottom: 8px;
 }
 
-.status-badge {
-    flex-shrink: 0;
-    text-align: center;
+.report-section > p:only-child {
+    margin: 0;
 }
 
-/* Experience and Questions */
+/* Skill Analysis */
 
-.card-details {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 15px;
-    margin-bottom: 25px;
+.skill-item {
+    margin-bottom: 19px;
 }
 
-.card-details > div {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    min-width: 0;
-    min-height: 60px;
-    padding: 12px;
-    background: #f8fafc;
-    border: 1px solid #edf0f5;
-    border-radius: 10px;
-    gap: 8px;
-    box-sizing: border-box;
-}
-
-.card-details span {
-    font-size: 12px;
-    line-height: 1.4;
-}
-
-.card-details strong {
-    font-size: 15px;
-    line-height: 1.4;
-    overflow-wrap: anywhere;
-}
-
-/* Progress Section */
-
-.progress-section {
-    margin-top: auto;
-    padding-top: 5px;
-}
-
-.progress-info {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 10px;
-    margin-bottom: 10px;
-}
-
-.progress-info span {
-    font-size: 13px;
-}
-
-.progress-info strong {
-    flex-shrink: 0;
-    font-size: 13px;
-}
-
-.progress-track {
-    height: 8px;
-}
-
-/* Completed Score Alignment */
-
-.score-section {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    align-items: center;
-    gap: 15px;
-    min-height: 65px;
-    margin-top: auto;
-    margin-bottom: 15px;
-}
-
-.score-section > div {
-    min-width: 0;
-}
-
-.score-section .progress-info {
+.skill-item:last-child {
     margin-bottom: 0;
 }
 
-.score-value {
+.skill-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 9px;
+}
+
+.skill-info strong {
+    color: #334155;
+    font-size: 14px;
+}
+
+.skill-info span {
+    color: #2563eb;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.skill-track {
+    height: 9px;
+    background: #e9eef5;
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+.skill-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #2563eb, #6858df);
+    border-radius: 20px;
+}
+
+/* Communication Metrics */
+
+.communication-metrics {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.metric-card {
+    padding: 17px 10px;
+    text-align: center;
+    background: #f8fafc;
+    border: 1px solid #e8edf4;
+    border-radius: 12px;
+}
+
+.metric-card span {
     display: block;
-    margin-top: 6px;
-    line-height: 1.3;
-    font-size: 24px;
+    margin-bottom: 9px;
+    color: #64748b;
+    font-size: 12px;
+    text-transform: capitalize;
 }
 
-/* Completed Card Progress */
-
-.completed-card .progress-track {
-    margin-top: 0;
+.metric-card strong {
+    color: #2563eb;
+    font-size: 22px;
 }
 
-/* Mobile Alignment */
+/* Individual Communication Feedback */
 
-@media (max-width: 500px) {
+.communication-evaluation-card {
+    margin-top: 16px;
+    padding: 20px;
+    background: #f8fafc;
+    border: 1px solid #e8edf4;
+    border-radius: 13px;
+}
 
-    .history-card {
+.communication-evaluation-card h4 {
+    margin: 0 0 13px;
+    color: #334155;
+    font-size: 15px;
+}
+
+.communication-answer,
+.communication-feedback {
+    margin-bottom: 18px;
+    padding: 15px;
+    background: #ffffff;
+    border: 1px solid #e8edf4;
+    border-radius: 10px;
+    color: #475569;
+    font-size: 14px;
+    line-height: 1.8;
+    overflow-wrap: anywhere;
+}
+
+/* Responsive */
+
+@media (max-width: 650px) {
+
+    .report-modal {
+        padding: 12px 8px;
+    }
+
+    .report-container {
         padding: 18px;
-        min-height: auto;
+        border-radius: 14px;
     }
 
-    .card-top {
-        align-items: flex-start;
-        gap: 10px;
+    .report-header h2 {
+        font-size: 20px;
     }
 
-    .card-top h3 {
-        font-size: 17px;
+    .report-score-card {
+        padding: 18px;
     }
 
-    .card-details {
-        gap: 10px;
+    .report-score-card strong {
+        font-size: 27px;
     }
 
-    .card-details > div {
-        padding: 10px;
+    .report-section {
+        padding: 16px;
     }
 
-    .score-section {
-        gap: 10px;
+    .communication-metrics {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
 }

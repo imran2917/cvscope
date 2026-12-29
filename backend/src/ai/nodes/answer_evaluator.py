@@ -149,3 +149,109 @@ def evaluate_answer(state: InterviewState):
         "current_evaluation": evaluation,
         "evaluation_history": state["evaluation_history"] + [evaluation]
     }
+
+
+def evaluate_communication_answer(state: InterviewState):
+
+    question = state["current_question"]
+    answer = state["current_answer"]
+
+    if not answer or answer.strip().lower() in [
+        "i don't know",
+        "i dont know",
+        "don't know",
+        "dont know",
+        "no",
+        "skip"
+    ]:
+
+        evaluation = {
+            "clarity": 0,
+            "fluency": 0,
+            "confidence": 0,
+            "relevance": 0,
+            "structure": 0,
+            "feedback": "The candidate did not provide an answer."
+        }
+
+    else:
+
+        prompt = f"""
+        You are a professional interview communication assessor.
+
+        Evaluate the candidate's written answer.
+
+        Question:
+        {question}
+
+        Answer:
+        {answer}
+
+        Evaluate these five communication criteria:
+
+        1. Clarity: Is the answer easy to understand?
+        2. Fluency: Does the written response flow naturally?
+        3. Confidence: Does the wording communicate assurance?
+        4. Relevance: Does the answer address the question?
+        5. Structure: Is the answer organized logically?
+
+        Rules:
+        - Give each score between 0 and 100.
+        - Evaluate only the written response.
+        - Do not claim to measure actual voice fluency,
+          pronunciation, pauses or vocal confidence.
+        - Do not invent information.
+        - Keep feedback short and specific.
+
+        Return JSON with exactly these fields:
+        {{
+            "clarity": 80,
+            "fluency": 75,
+            "confidence": 70,
+            "relevance": 85,
+            "structure": 80,
+            "feedback": "Short communication feedback"
+        }}
+        """
+
+        json_llm = llm.bind(
+            response_format={"type": "json_object"}
+        )
+
+        response = json_llm.invoke(prompt)
+
+        result = json.loads(response.content)
+
+        criteria = [
+            "clarity",
+            "fluency",
+            "confidence",
+            "relevance",
+            "structure"
+        ]
+
+        evaluation = {}
+
+        for criterion in criteria:
+            score = result.get(criterion, 0)
+
+            if isinstance(score, (int, float)):
+                evaluation[criterion] = max(
+                    0, min(100, float(score))
+                )
+            else:
+                evaluation[criterion] = 0
+
+        evaluation["feedback"] = str(
+            result.get("feedback", "")
+        )
+
+    history = state.get(
+        "communication_evaluation_history", []
+    )
+
+    return {
+        "communication_evaluation_history": history + [
+            evaluation
+        ]
+    }

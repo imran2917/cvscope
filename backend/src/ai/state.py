@@ -16,7 +16,11 @@ class InterviewState(TypedDict):
 
     current_evaluation: Optional[Dict[str, Any]]
 
-    question_number: int
+    interview_phase : str
+
+    intro_question_number : int
+
+    question_number : int
 
     follow_up_count: int
 
@@ -26,5 +30,4 @@ class InterviewState(TypedDict):
 
     evaluation_history: List[Dict[str, Any]]
 
-
-    
+    communication_evaluation_history: List[Dict[str, Any]]

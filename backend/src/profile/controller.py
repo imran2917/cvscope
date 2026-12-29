@@ -83,3 +83,4 @@ def save_profile(
 def get_profile(db : Session, user : UserModel):
     profile = db.query(ProfileModel).filter(ProfileModel.user_id == user.id).first()
     return profile
+

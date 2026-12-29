@@ -1,33 +1,34 @@
 
 let interviewTargetJobs = [];
+
 let currentInterviewId = null;
+let currentQuestionCount = 0;
+let currentQuestionNumber = 0;
 
 let pendingSubmissionId = null;
 let pendingAnswer = null;
 
 
-// Generate a unique submission ID
-
+// Generate a unique ID for every answer submission.
 function createSubmissionId() {
-
     return "submission-" + Date.now() + "-" +
         Math.floor(Math.random() * 1000000);
-
 }
 
 
-// Load target jobs from backend
-
+// Load saved Target Jobs.
 async function loadInterviewTargetJobs() {
-
     try {
-
         interviewTargetJobs = await apiRequest("/job/all_jobs");
 
-        const targetJobSelect = document.getElementById("interview-target-job");
+        const targetJobSelect = document.getElementById(
+            "interview-target-job"
+        );
+
+        targetJobSelect.innerHTML =
+            '<option value="">Select Target Job</option>';
 
         for (let i = 0; i < interviewTargetJobs.length; i++) {
-
             const option = document.createElement("option");
 
             option.value = interviewTargetJobs[i].id;
@@ -37,20 +38,19 @@ async function loadInterviewTargetJobs() {
         }
 
     } catch (error) {
-
         alert(error.message);
-
+        console.log("Target jobs error:", error);
     }
 }
 
 
-// Handle target job selection
-
+// Handle Target Job selection.
 function handleTargetJobSelection() {
+    const selectedJobId = document.getElementById(
+        "interview-target-job"
+    ).value;
 
-    const selectedJobId = document.getElementById("interview-target-job").value;
-
-    const selectedJob = interviewTargetJobs.find(function(job) {
+    const selectedJob = interviewTargetJobs.find(function (job) {
         return job.id == selectedJobId;
     });
 
@@ -58,10 +58,8 @@ function handleTargetJobSelection() {
 }
 
 
-// Display selected job details
-
+// Display selected Target Job details.
 function displaySelectedJob(job) {
-
     const preview = document.getElementById("target-job-preview");
 
     if (!job) {
@@ -71,248 +69,344 @@ function displaySelectedJob(job) {
 
     preview.hidden = false;
 
-    document.getElementById("preview-job-title").textContent = job.role_title || "";
-    document.getElementById("preview-seniority").textContent = job.seniority_level || "";
-    document.getElementById("preview-job-description").textContent = job.role_description || "";
+    document.getElementById("preview-job-title").textContent =
+        job.role_title || "";
 
-    const skillsContainer = document.getElementById("preview-job-skills");
+    document.getElementById("preview-seniority").textContent =
+        job.seniority_level || "";
+
+    document.getElementById("preview-job-description").textContent =
+        job.role_description || "";
+
+    const skillsContainer = document.getElementById(
+        "preview-job-skills"
+    );
 
     skillsContainer.innerHTML = "";
 
     const skills = job.role_skills || [];
 
     for (let i = 0; i < skills.length; i++) {
-
         const skill = document.createElement("span");
 
         skill.textContent = skills[i];
-
         skillsContainer.appendChild(skill);
     }
 
-    const responsibilitiesContainer = document.getElementById("preview-job-responsibilities");
+    const responsibilitiesContainer = document.getElementById(
+        "preview-job-responsibilities"
+    );
 
     responsibilitiesContainer.innerHTML = "";
 
     const responsibilities = job.target_job_descriptions || [];
 
     for (let i = 0; i < responsibilities.length; i++) {
-
         const item = document.createElement("li");
 
         item.textContent = responsibilities[i];
-
         responsibilitiesContainer.appendChild(item);
     }
 }
 
 
-// Display a conversation message
-
+// Display a message in interview chat.
 function displayMessage(sender, message) {
-
-    const messagesContainer = document.getElementById("interview-messages");
+    const messagesContainer = document.getElementById(
+        "interview-messages"
+    );
 
     const messageElement = document.createElement("div");
 
-    if (sender === "assistant") {
-        messageElement.className = "interview-message ai-message";
-    } else {
-        messageElement.className = "interview-message user-message";
-    }
+    messageElement.className =
+        sender === "assistant"
+            ? "interview-message ai-message"
+            : "interview-message user-message";
 
-    messageElement.textContent = message;
+    messageElement.textContent = message || "";
 
     messagesContainer.appendChild(messageElement);
 
-    messagesContainer.scrollTop = messagesContainer.scrollHeight;
+    messagesContainer.scrollTop =
+        messagesContainer.scrollHeight;
 }
 
 
-// Display answer evaluation
+// Open chat panel and hide setup panel.
+function showInterviewChat() {
+    document.getElementById(
+        "interview-setup-panel"
+    ).hidden = true;
 
-// function displayEvaluation(evaluation) {
-
-//     if (!evaluation) {
-//         return;
-//     }
-
-//     const messagesContainer = document.getElementById("interview-messages");
-
-//     const evaluationContainer = document.createElement("div");
-
-//     evaluationContainer.className = "interview-message ai-message";
-
-//     const heading = document.createElement("h3");
-//     heading.textContent = "Answer Evaluation";
-
-//     const score = document.createElement("p");
-//     score.textContent = "Score: " + evaluation.score + "/100";
-
-//     const feedback = document.createElement("p");
-//     feedback.textContent = evaluation.feedback || "";
-
-//     evaluationContainer.appendChild(heading);
-//     evaluationContainer.appendChild(score);
-//     evaluationContainer.appendChild(feedback);
-
-//     const strengthsHeading = document.createElement("h4");
-//     strengthsHeading.textContent = "Strengths";
-
-//     evaluationContainer.appendChild(strengthsHeading);
-
-//     const strengthsList = document.createElement("ul");
-
-//     const strengths = evaluation.strengths || [];
-
-//     for (let i = 0; i < strengths.length; i++) {
-
-//         const item = document.createElement("li");
-
-//         item.textContent = strengths[i];
-
-//         strengthsList.appendChild(item);
-//     }
-
-//     evaluationContainer.appendChild(strengthsList);
-
-//     const improvementsHeading = document.createElement("h4");
-//     improvementsHeading.textContent = "Areas to Improve";
-
-//     evaluationContainer.appendChild(improvementsHeading);
-
-//     const improvementsList = document.createElement("ul");
-
-//     const improvements = evaluation.improvements || [];
-
-//     for (let i = 0; i < improvements.length; i++) {
-
-//         const item = document.createElement("li");
-
-//         item.textContent = improvements[i];
-
-//         improvementsList.appendChild(item);
-//     }
-
-//     evaluationContainer.appendChild(improvementsList);
-
-//     const skillScores = evaluation.skill_scores || {};
-
-//     const skillsHeading = document.createElement("h4");
-//     skillsHeading.textContent = "Skill Scores";
-
-//     evaluationContainer.appendChild(skillsHeading);
-
-//     for (const skill in skillScores) {
-
-//         const skillItem = document.createElement("p");
-
-//         skillItem.textContent = skill + ": " + skillScores[skill] + "/100";
-
-//         evaluationContainer.appendChild(skillItem);
-//     }
-
-//     messagesContainer.appendChild(evaluationContainer);
-
-//     messagesContainer.scrollTop = messagesContainer.scrollHeight;
-// }
+    document.getElementById(
+        "interview-chat-panel"
+    ).hidden = false;
+}
 
 
-// Start interview
+// Update interview progress.
+function updateInterviewProgress(question) {
+    const progressElement = document.getElementById(
+        "interview-progress"
+    );
 
+    if (!question) {
+        return;
+    }
+
+    const match = question.match(
+        /(?:^|\n)\s*\**Question\s+(\d+)/i
+    );
+
+    if (match) {
+        currentQuestionNumber = Number(match[1]);
+    }
+
+    if (currentQuestionNumber > 0 && currentQuestionCount > 0) {
+        progressElement.textContent =
+            `Question ${currentQuestionNumber}/${currentQuestionCount}`;
+    } else {
+        progressElement.textContent = "Interview in progress";
+    }
+}
+
+
+// Show loading state while API is processing.
+function setInterviewLoading(isLoading) {
+    const sendButton = document.getElementById(
+        "send-answer-button"
+    );
+
+    const progressElement = document.getElementById(
+        "interview-progress"
+    );
+
+    sendButton.disabled = isLoading;
+
+    if (isLoading) {
+        progressElement.textContent = "AI is processing your answer...";
+    } else if (currentQuestionNumber > 0 && currentQuestionCount > 0) {
+        progressElement.textContent =
+            `Question ${currentQuestionNumber}/${currentQuestionCount}`;
+    } else {
+        progressElement.textContent = "Interview in progress";
+    }
+}
+
+
+// Create and start a new or pending interview.
 async function startInterview() {
-
-    const startButton = document.getElementById("start-interview-button");
+    const startButton = document.getElementById(
+        "start-interview-button"
+    );
 
     startButton.disabled = true;
 
     try {
-
-        // Create interview
-
+        // Create a new interview only when ID does not exist.
         if (!currentInterviewId) {
-
-            const selectedJobId = document.getElementById("interview-target-job").value;
+            const selectedJobId = document.getElementById(
+                "interview-target-job"
+            ).value;
 
             if (selectedJobId === "") {
                 alert("Please select a target job first.");
                 return;
             }
 
-            const interviewData = {
+            currentQuestionCount = Number(
+                document.getElementById(
+                    "interview-question-count"
+                ).value
+            );
 
+            const interviewData = {
                 target_job_id: Number(selectedJobId),
 
-                experience_level: document.getElementById("interview-experience-level").value,
+                experience_level: document.getElementById(
+                    "interview-experience-level"
+                ).value,
 
-                question_count: Number(
-                    document.getElementById("interview-question-count").value
-                )
-
+                question_count: currentQuestionCount
             };
 
-            const createResponse = await apiRequest("/interview/create", {
-
-                method: "POST",
-
-                body: JSON.stringify(interviewData)
-
-            });
+            const createResponse = await apiRequest(
+                "/interview/create",
+                {
+                    method: "POST",
+                    body: JSON.stringify(interviewData)
+                }
+            );
 
             currentInterviewId = createResponse.id;
         }
 
-        // Start LangGraph workflow
+        currentQuestionNumber = 0;
 
-        const startResponse = await apiRequest("/interview/start", {
+        document.getElementById(
+            "interview-progress"
+        ).textContent = "Starting interview...";
 
-            method: "POST",
+        // Start the existing pending interview.
+        const startResponse = await apiRequest(
+            "/interview/start",
+            {
+                method: "POST",
+                body: JSON.stringify({
+                    interview_id: currentInterviewId
+                })
+            }
+        );
 
-            body: JSON.stringify({
+        showInterviewChat();
 
-                interview_id: currentInterviewId
-
-            })
-
-        });
-
-        document.getElementById("interview-setup-panel").hidden = true;
-
-        document.getElementById("interview-chat-panel").hidden = false;
-
-        document.getElementById("interview-messages").innerHTML = "";
+        document.getElementById(
+            "interview-messages"
+        ).innerHTML = "";
 
         displayMessage(
             "assistant",
             "Welcome! Your personalized interview has started."
         );
 
-        displayMessage("assistant", startResponse.question);
+        displayMessage(
+            "assistant",
+            startResponse.question
+        );
 
-        document.getElementById("interview-progress").textContent =
-            "Interview in progress";
+        updateInterviewProgress(startResponse.question);
 
     } catch (error) {
-
         alert(error.message);
 
-        console.log("Interview Start Error:", error);
+        console.log("Interview start error:", error);
 
     } finally {
-
         startButton.disabled = false;
-
     }
 }
 
 
-// Submit candidate answer
+// Resume an existing in-progress interview.
+async function resumeInterview(interviewId) {
+    const sendButton = document.getElementById(
+        "send-answer-button"
+    );
 
+    const answerInput = document.getElementById(
+        "interview-answer"
+    );
+
+    try {
+        document.getElementById(
+            "interview-progress"
+        ).textContent = "Resuming your interview...";
+
+        sendButton.disabled = true;
+        answerInput.disabled = true;
+
+        // Get existing interview data and conversation.
+        const response = await apiRequest(
+            `/interview/resume/${interviewId}`
+        );
+
+        currentInterviewId = response.interview_id;
+
+        currentQuestionCount = Number(
+            response.question_count || currentQuestionCount
+        );
+
+        currentQuestionNumber = Number(
+            response.question_number || 0
+        );
+
+        if (!response.question) {
+            throw new Error(
+                "No current interview question was received."
+            );
+        }
+
+        // Open the existing interview chat.
+        showInterviewChat();
+
+        const messagesContainer = document.getElementById(
+            "interview-messages"
+        );
+
+        messagesContainer.innerHTML = "";
+
+        // Restore previous conversation.
+        if (Array.isArray(response.messages)) {
+            response.messages.forEach(function (message) {
+                displayMessage(
+                    message.sender,
+                    message.message
+                );
+            });
+        }
+
+        // Update progress using the current question.
+        updateInterviewProgress(response.question);
+
+    } catch (error) {
+        alert(error.message);
+
+        console.log("Interview resume error:", error);
+
+    } finally {
+        answerInput.disabled = false;
+        sendButton.disabled = false;
+    }
+}
+
+
+// Read interview information passed from History page.
+async function initializeInterviewFromUrl() {
+    const params = new URLSearchParams(
+        window.location.search
+    );
+
+    const interviewId = params.get("interview_id");
+    const interviewStatus = params.get("status");
+    const questionCount = params.get("question_count");
+
+    // Normal interview page.
+    if (!interviewId) {
+        await loadInterviewTargetJobs();
+        return;
+    }
+
+    currentInterviewId = Number(interviewId);
+
+    currentQuestionCount = Number(questionCount || 0);
+
+    // Existing pending interview.
+    if (interviewStatus === "pending") {
+        await startInterview();
+        return;
+    }
+
+    // Existing in-progress interview.
+    if (interviewStatus === "in_progress") {
+        await resumeInterview(currentInterviewId);
+        return;
+    }
+
+    alert(
+        "Invalid interview status. Please return to interview history."
+    );
+}
+
+
+// Submit candidate answer.
 async function sendAnswer() {
+    const answerInput = document.getElementById(
+        "interview-answer"
+    );
 
-    const answerInput = document.getElementById("interview-answer");
-
-    const sendButton = document.getElementById("send-answer-button");
+    const sendButton = document.getElementById(
+        "send-answer-button"
+    );
 
     const message = answerInput.value.trim();
 
@@ -321,214 +415,348 @@ async function sendAnswer() {
         return;
     }
 
-    // Generate ID only for a new submission
-
-    if (!pendingSubmissionId) {
-
-        pendingSubmissionId = createSubmissionId();
-
-        pendingAnswer = message;
-    }
-
-    // Do not change the answer while retrying
-
-    if (message !== pendingAnswer) {
-
-        alert("Please retry your previous answer first.");
-
+    if (!currentInterviewId) {
+        alert(
+            "Interview ID is missing. Please start or resume an interview."
+        );
         return;
     }
 
-    sendButton.disabled = true;
+    // Keep the same submission ID when retrying a failed request.
+    if (!pendingSubmissionId) {
+        pendingSubmissionId = createSubmissionId();
+        pendingAnswer = message;
+    }
+
+    if (message !== pendingAnswer) {
+        alert("Please retry your previous answer first.");
+        return;
+    }
+
+    setInterviewLoading(true);
 
     try {
+        const response = await apiRequest(
+            "/interview/message",
+            {
+                method: "POST",
 
-        const response = await apiRequest("/interview/message", {
-
-            method: "POST",
-
-            body: JSON.stringify({
-
-                interview_id: currentInterviewId,
-
-                submission_id: pendingSubmissionId,
-
-                message: pendingAnswer
-
-            })
-
-        });
+                body: JSON.stringify({
+                    interview_id: currentInterviewId,
+                    submission_id: pendingSubmissionId,
+                    message: pendingAnswer
+                })
+            }
+        );
 
         displayMessage("user", pendingAnswer);
 
-        // displayEvaluation(response.evaluation);
-
-        // Clear submission data after success
-
         pendingSubmissionId = null;
-
         pendingAnswer = null;
 
         answerInput.value = "";
 
-        // Check whether interview is completed
-
+        // Interview completed.
         if (response.status === "completed") {
-
-            displayFinalReport(response.report);
-
             answerInput.disabled = true;
-
             sendButton.disabled = true;
 
-            document.getElementById("interview-progress").textContent =
-                "Interview Completed";
+            document.getElementById(
+                "interview-progress"
+            ).textContent = "Interview Completed";
+
+            try {
+                // Fetch complete saved technical and communication report.
+                const reportData = await apiRequest(
+                    `/interview/report/${currentInterviewId}`
+                );
+
+                displayFinalReport(reportData);
+
+            } catch (error) {
+                alert(
+                    "Interview completed, but report could not be loaded."
+                );
+
+                console.log("Report loading error:", error);
+            }
 
             return;
         }
 
-        // Display next or follow-up question
-
+        // Display next question or follow-up.
         if (response.question) {
+            displayMessage(
+                "assistant",
+                response.question
+            );
 
-            displayMessage("assistant", response.question);
-
+            updateInterviewProgress(response.question);
         }
 
     } catch (error) {
-
         alert(error.message);
 
-        console.log("Answer Submission Error:", error);
+        console.log("Answer submission error:", error);
 
     } finally {
-
         if (!answerInput.disabled) {
-
-            sendButton.disabled = false;
-
+            setInterviewLoading(false);
         }
-
     }
 }
 
 
-// Display final interview report
+// Display technical and communication reports.
+function displayFinalReport(reportData) {
 
-function displayFinalReport(report) {
-
-    if (!report) {
+    if (!reportData || !reportData.report) {
+        alert("No final report was received.");
         return;
     }
 
-    const chatPanel = document.getElementById("interview-chat-panel");
+    const report = reportData.report;
+    const communication = reportData.communication;
 
-    const reportContainer = document.createElement("section");
+    let reportContainer = document.getElementById(
+        "interview-report"
+    );
 
-    reportContainer.className = "dashboard-panel";
+    if (!reportContainer) {
+        reportContainer = document.createElement("section");
+
+        reportContainer.id = "interview-report";
+
+        document.getElementById(
+            "interview-chat-panel"
+        ).appendChild(reportContainer);
+    }
+
+    reportContainer.innerHTML = "";
 
     const heading = document.createElement("h2");
-    heading.textContent = "Final Interview Report";
+
+    heading.textContent = "Interview Final Report";
 
     reportContainer.appendChild(heading);
 
+    // Technical overall score.
     const score = document.createElement("h3");
 
-    score.textContent = "Overall Score: " + report.overall_score + "/100";
+    score.textContent =
+        `Technical Overall Score: ${report.overall_score ?? "N/A"}`;
 
     reportContainer.appendChild(score);
 
+    // Technical summary.
     const summary = document.createElement("p");
 
-    summary.textContent = report.summary || "";
+    summary.textContent =
+        report.summary || "No summary available.";
 
     reportContainer.appendChild(summary);
 
-    addReportList(reportContainer, "Strengths", report.strengths);
+    // Technical evaluation sections.
+    addReportList(
+        reportContainer,
+        "Technical Strengths",
+        report.strengths
+    );
 
-    addReportList(reportContainer, "Weaknesses", report.weaknesses);
+    addReportList(
+        reportContainer,
+        "Technical Weaknesses",
+        report.weaknesses
+    );
 
-    addReportList(reportContainer, "Recommendations", report.recommendations);
+    addReportList(
+        reportContainer,
+        "Recommendations",
+        report.recommendations
+    );
 
-    const skillsHeading = document.createElement("h3");
+    addReportList(
+        reportContainer,
+        "Skill Analysis",
+        report.skill_analysis
+    );
 
-    skillsHeading.textContent = "Skill Analysis";
+    // Communication evaluation section.
+    if (communication) {
+        const communicationHeading = document.createElement("h2");
 
-    reportContainer.appendChild(skillsHeading);
+        communicationHeading.textContent =
+            "Communication Evaluation";
 
-    const skillAnalysis = report.skill_analysis || {};
+        reportContainer.appendChild(communicationHeading);
 
-    for (const skill in skillAnalysis) {
+        addReportList(
+            reportContainer,
+            "Average Communication Scores",
+            communication.average_scores
+        );
 
-        const item = document.createElement("p");
+        displayCommunicationEvaluations(
+            reportContainer,
+            communication.evaluations
+        );
 
-        const value = skillAnalysis[skill];
+    } else {
+        const message = document.createElement("p");
 
-        if (typeof value === "object") {
+        message.textContent =
+            "Communication report is not available.";
 
-            item.textContent = skill + ": " + JSON.stringify(value);
-
-        } else {
-
-            item.textContent = skill + ": " + value;
-
-        }
-
-        reportContainer.appendChild(item);
+        reportContainer.appendChild(message);
     }
 
-    chatPanel.appendChild(reportContainer);
+    reportContainer.scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+    });
 }
 
 
-// Display report lists
+// Display individual communication evaluations.
+function displayCommunicationEvaluations(container, evaluations) {
 
+    if (!Array.isArray(evaluations) || evaluations.length === 0) {
+        const message = document.createElement("p");
+
+        message.textContent =
+            "No communication evaluations available.";
+
+        container.appendChild(message);
+
+        return;
+    }
+
+    const section = document.createElement("div");
+
+    const heading = document.createElement("h3");
+
+    heading.textContent = "Communication Feedback";
+
+    section.appendChild(heading);
+
+    for (let i = 0; i < evaluations.length; i++) {
+        const evaluation = evaluations[i];
+
+        const card = document.createElement("div");
+
+        card.className = "communication-evaluation-card";
+
+        const answer = document.createElement("p");
+
+        answer.textContent =
+            `Answer: ${evaluation.answer || "Not available"}`;
+
+        card.appendChild(answer);
+
+        addReportList(
+            card,
+            "Communication Scores",
+            {
+                Clarity: evaluation.clarity,
+                Fluency: evaluation.fluency,
+                Confidence: evaluation.confidence,
+                Relevance: evaluation.relevance,
+                Structure: evaluation.structure
+            }
+        );
+
+        const feedback = document.createElement("p");
+
+        feedback.textContent =
+            `Feedback: ${evaluation.feedback || "No feedback available."}`;
+
+        card.appendChild(feedback);
+
+        section.appendChild(card);
+    }
+
+    container.appendChild(section);
+}
+
+
+// Create report sections safely.
 function addReportList(container, headingText, items) {
+    if (items === null || items === undefined) {
+        return;
+    }
+
+    const section = document.createElement("div");
 
     const heading = document.createElement("h3");
 
     heading.textContent = headingText;
 
-    container.appendChild(heading);
+    section.appendChild(heading);
 
-    const list = document.createElement("ul");
+    if (Array.isArray(items)) {
+        const list = document.createElement("ul");
 
-    const values = items || [];
+        for (let i = 0; i < items.length; i++) {
+            const item = document.createElement("li");
 
-    for (let i = 0; i < values.length; i++) {
+            item.textContent =
+                typeof items[i] === "object"
+                    ? JSON.stringify(items[i])
+                    : String(items[i]);
 
-        const item = document.createElement("li");
-
-        if (typeof values[i] === "object") {
-
-            item.textContent = JSON.stringify(values[i]);
-
-        } else {
-
-            item.textContent = values[i];
-
+            list.appendChild(item);
         }
 
-        list.appendChild(item);
+        section.appendChild(list);
+
+    } else if (typeof items === "object") {
+        const list = document.createElement("ul");
+
+        for (const key in items) {
+            const item = document.createElement("li");
+
+            item.textContent =
+                `${key}: ${items[key]}`;
+
+            list.appendChild(item);
+        }
+
+        section.appendChild(list);
+
+    } else {
+        const paragraph = document.createElement("p");
+
+        paragraph.textContent = String(items);
+
+        section.appendChild(paragraph);
     }
 
-    container.appendChild(list);
+    container.appendChild(section);
 }
 
 
-// Connect buttons and dropdowns
-
-document.getElementById("interview-target-job").addEventListener(
+// Event listeners.
+document.getElementById(
+    "interview-target-job"
+).addEventListener(
     "change",
     handleTargetJobSelection
 );
 
-document.getElementById("start-interview-button").addEventListener(
+document.getElementById(
+    "start-interview-button"
+).addEventListener(
     "click",
     startInterview
 );
 
-document.getElementById("send-answer-button").addEventListener(
+document.getElementById(
+    "send-answer-button"
+).addEventListener(
     "click",
     sendAnswer
 );
+
+
+// Initialize interview page.
+initializeInterviewFromUrl();

@@ -1,4 +1,3 @@
-
 from pydantic import BaseModel, Field, field_validator
 
 
@@ -12,7 +11,7 @@ class EvaluationResponse(BaseModel):
 
     improvements: list[str]
 
-    skill_scores: dict[str, float]
+    skill_scores: dict[str, float] = Field(default_factory=dict)
 
     @field_validator("skill_scores")
     @classmethod

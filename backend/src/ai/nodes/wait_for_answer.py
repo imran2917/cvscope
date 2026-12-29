@@ -15,4 +15,4 @@ def wait_for_answer(state: InterviewState):
                 "message": answer
             }
         ]
-    }
+    }   

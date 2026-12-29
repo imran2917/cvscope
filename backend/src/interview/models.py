@@ -81,6 +81,34 @@ class InterviewEvaluationModel(Base):
         nullable=False
     )
 
+class InterviewCommunicationEvaluationModel(Base):
+    __tablename__ = "interview_communication_evaluation"
+
+    id = Column(Integer, primary_key=True, index=True)
+
+    interview_id = Column(
+        Integer,
+        ForeignKey("interview.id", ondelete="CASCADE"),
+        nullable=False
+    )
+
+    message_id = Column(
+        Integer,
+        ForeignKey("interview_message.id", ondelete="CASCADE"),
+        nullable=False,
+        unique=True
+    )
+
+    clarity = Column(Float, nullable=False)
+    fluency = Column(Float, nullable=False)
+    confidence = Column(Float, nullable=False)
+    relevance = Column(Float, nullable=False)
+    structure = Column(Float, nullable=False)
+
+    feedback = Column(String, nullable=False)
+
+    created_at = Column(DateTime, server_default=func.now())
+
 
 class InterviewReportModel(Base):
 

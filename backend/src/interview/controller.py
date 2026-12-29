@@ -8,16 +8,18 @@ from src.interview.models import (
     InterviewModel,
     InterviewMessageModel,
     InterviewEvaluationModel,
-    InterviewReportModel
+    InterviewReportModel,
+    InterviewCommunicationEvaluationModel
 )
 from src.interview.dtos import InterviewCreateSchema
 from src.target_job.models import TargetJobModel
 from src.user.models import UserModel
 from src.ai.graph import interview_graph
 
-# This would execute when would hid the endpoint of the start interview and then inter wold create and saved in the database 
+
+# Create a new interview
 def create_interview(body: InterviewCreateSchema, db: Session, user: UserModel):
-    # first of all we would check that the target job exist in the database or not
+
     target_job = db.query(TargetJobModel).filter(
         TargetJobModel.id == body.target_job_id,
         TargetJobModel.user_id == user.id
@@ -41,6 +43,7 @@ def create_interview(body: InterviewCreateSchema, db: Session, user: UserModel):
     return new_interview
 
 
+# Save interview messages
 def save_interview_message(
     interview_id,
     sender,
@@ -63,6 +66,7 @@ def save_interview_message(
     return new_message
 
 
+# Find an already submitted answer
 def get_existing_submission(interview_id, submission_id, db):
 
     return db.query(InterviewMessageModel).filter(
@@ -72,6 +76,7 @@ def get_existing_submission(interview_id, submission_id, db):
     ).first()
 
 
+# Find technical evaluation of an answer
 def get_existing_evaluation(message_id, db):
 
     return db.query(InterviewEvaluationModel).filter(
@@ -79,6 +84,7 @@ def get_existing_evaluation(message_id, db):
     ).first()
 
 
+# Find an existing report
 def get_existing_report(interview_id, db):
 
     return db.query(InterviewReportModel).filter(
@@ -86,6 +92,19 @@ def get_existing_report(interview_id, db):
     ).first()
 
 
+# Find the assistant's next message after an answer
+def get_next_assistant_message(interview_id, message_id, db):
+
+    return db.query(InterviewMessageModel).filter(
+        InterviewMessageModel.interview_id == interview_id,
+        InterviewMessageModel.sender == "assistant",
+        InterviewMessageModel.id > message_id
+    ).order_by(
+        InterviewMessageModel.id.asc()
+    ).first()
+
+
+# Prepare initial LangGraph state
 def get_interview_context(interview, profile, target_job, messages):
 
     return {
@@ -116,7 +135,10 @@ def get_interview_context(interview, profile, target_job, messages):
         "current_question": None,
         "current_answer": None,
         "current_evaluation": None,
+        "interview_phase": "intro",
+        "intro_question_number": 0,
         "evaluation_history": [],
+        "communication_evaluation_history": [],
         "question_number": 0,
         "follow_up_count": 0,
         "next_action": None,
@@ -124,6 +146,7 @@ def get_interview_context(interview, profile, target_job, messages):
     }
 
 
+# Save technical answer evaluation
 def save_evaluation(interview_id, message_id, evaluation, db):
 
     existing_evaluation = get_existing_evaluation(message_id, db)
@@ -148,6 +171,42 @@ def save_evaluation(interview_id, message_id, evaluation, db):
     return new_evaluation
 
 
+# Save communication evaluation
+def save_communication_evaluation(
+    db: Session,
+    interview_id: int,
+    message_id: int,
+    evaluation: dict
+):
+
+    existing = db.query(
+        InterviewCommunicationEvaluationModel
+    ).filter(
+        InterviewCommunicationEvaluationModel.message_id == message_id
+    ).first()
+
+    if existing:
+        return existing
+
+    communication_evaluation = InterviewCommunicationEvaluationModel(
+        interview_id=interview_id,
+        message_id=message_id,
+        clarity=evaluation["clarity"],
+        fluency=evaluation["fluency"],
+        confidence=evaluation["confidence"],
+        relevance=evaluation["relevance"],
+        structure=evaluation["structure"],
+        feedback=evaluation["feedback"]
+    )
+
+    db.add(communication_evaluation)
+    db.commit()
+    db.refresh(communication_evaluation)
+
+    return communication_evaluation
+
+
+# Save final interview report
 def save_final_report(interview_id, report, db):
 
     existing_report = get_existing_report(interview_id, db)
@@ -172,6 +231,7 @@ def save_final_report(interview_id, report, db):
     return new_report
 
 
+# Convert report model into dictionary
 def report_to_dict(report):
 
     if not report:
@@ -187,6 +247,7 @@ def report_to_dict(report):
     }
 
 
+# Convert evaluation model into dictionary
 def evaluation_to_dict(evaluation):
 
     if not evaluation:
@@ -201,6 +262,70 @@ def evaluation_to_dict(evaluation):
     }
 
 
+# Get communication report
+def get_communication_report(interview_id, db):
+
+    evaluations = db.query(
+        InterviewCommunicationEvaluationModel,
+        InterviewMessageModel.message
+    ).join(
+        InterviewMessageModel,
+        InterviewCommunicationEvaluationModel.message_id
+        == InterviewMessageModel.id
+    ).filter(
+        InterviewCommunicationEvaluationModel.interview_id
+        == interview_id
+    ).order_by(
+        InterviewCommunicationEvaluationModel.created_at.asc()
+    ).all()
+
+    metrics = [
+        "clarity",
+        "fluency",
+        "confidence",
+        "relevance",
+        "structure"
+    ]
+
+    evaluation_list = []
+
+    for evaluation, answer in evaluations:
+
+        evaluation_list.append({
+            "message_id": evaluation.message_id,
+            "answer": answer,
+            "clarity": evaluation.clarity,
+            "fluency": evaluation.fluency,
+            "confidence": evaluation.confidence,
+            "relevance": evaluation.relevance,
+            "structure": evaluation.structure,
+            "feedback": evaluation.feedback
+        })
+
+    average_scores = {}
+
+    for metric in metrics:
+
+        if evaluations:
+            total = sum(
+                getattr(evaluation, metric)
+                for evaluation, answer in evaluations
+            )
+
+            average_scores[metric] = round(
+                total / len(evaluations), 2
+            )
+
+        else:
+            average_scores[metric] = 0
+
+    return {
+        "average_scores": average_scores,
+        "evaluations": evaluation_list
+    }
+
+
+# Resume LangGraph workflow
 def resume_interview_graph(message, interview_id, saved_message, db):
 
     config = {
@@ -210,8 +335,12 @@ def resume_interview_graph(message, interview_id, saved_message, db):
     }
 
     checkpoint = interview_graph.get_state(config)
+    checkpoint_values = checkpoint.values or {}
 
-    # Count evaluations belonging to earlier answers.
+    answer_phase = checkpoint_values.get(
+        "interview_phase",
+        "main"
+    )
 
     previous_evaluations = db.query(
         InterviewEvaluationModel
@@ -223,40 +352,54 @@ def resume_interview_graph(message, interview_id, saved_message, db):
         InterviewMessageModel.id < saved_message.id
     ).count()
 
-    checkpoint_values = checkpoint.values or {}
+    previous_communication_evaluations = db.query(
+        InterviewCommunicationEvaluationModel
+    ).join(
+        InterviewMessageModel,
+        InterviewCommunicationEvaluationModel.message_id == InterviewMessageModel.id
+    ).filter(
+        InterviewCommunicationEvaluationModel.interview_id == interview_id,
+        InterviewMessageModel.id < saved_message.id
+    ).count()
 
     evaluation_history = checkpoint_values.get(
         "evaluation_history",
         []
     )
 
-    answer_already_processed = (
-        len(evaluation_history) > previous_evaluations
+    communication_history = checkpoint_values.get(
+        "communication_evaluation_history",
+        []
     )
+
+    if answer_phase == "intro":
+
+        answer_already_processed = (
+            len(communication_history) > previous_communication_evaluations
+        )
+
+    else:
+
+        answer_already_processed = (
+            len(evaluation_history) > previous_evaluations
+        )
 
     has_interrupt = any(
         task.interrupts
         for task in checkpoint.tasks
     )
 
-    # The graph already processed this answer and is waiting
-    # for the next answer.
-
     if has_interrupt and answer_already_processed:
         return checkpoint_values, True
 
-    # The graph is waiting for this submitted answer.
-
     if has_interrupt:
+
         result = interview_graph.invoke(
             Command(resume=message),
             config
         )
 
         return result, False
-
-    # The graph previously failed at a node.
-    # Continue from its saved checkpoint.
 
     result = interview_graph.invoke(
         None,
@@ -266,6 +409,7 @@ def resume_interview_graph(message, interview_id, saved_message, db):
     return result, False
 
 
+# Start interview
 def start_interview(interview_id, db, user):
 
     interview = db.query(InterviewModel).filter(
@@ -308,7 +452,10 @@ def start_interview(interview_id, db, user):
     ).all()
 
     initial_state = get_interview_context(
-        interview, profile, target_job, messages
+        interview,
+        profile,
+        target_job,
+        messages
     )
 
     config = {
@@ -344,6 +491,7 @@ def start_interview(interview_id, db, user):
     }
 
 
+# Save user answer and process it
 def save_user_message(interview_id, message, submission_id, db, user):
 
     interview = db.query(InterviewModel).filter(
@@ -353,8 +501,6 @@ def save_user_message(interview_id, message, submission_id, db, user):
 
     if not interview:
         raise HTTPException(status_code=404, detail="Interview not found")
-
-    # First check whether this submission already exists.
 
     saved_message = get_existing_submission(
         interview_id,
@@ -386,8 +532,6 @@ def save_user_message(interview_id, message, submission_id, db, user):
             submission_id=submission_id
         )
 
-    # If the interview is already completed, return saved data.
-
     if interview.status == "completed":
 
         evaluation = get_existing_evaluation(
@@ -406,32 +550,38 @@ def save_user_message(interview_id, message, submission_id, db, user):
             "report": report_to_dict(report)
         }
 
-    # Check whether this answer already has an evaluation.
-
-    existing_evaluation = get_existing_evaluation(
+    next_message = get_next_assistant_message(
+        interview_id,
         saved_message.id,
         db
     )
 
-    if existing_evaluation:
+    if next_message:
 
-        next_message = db.query(InterviewMessageModel).filter(
-            InterviewMessageModel.interview_id == interview_id,
-            InterviewMessageModel.sender == "assistant",
-            InterviewMessageModel.id > saved_message.id
-        ).order_by(
-            InterviewMessageModel.id.asc()
-        ).first()
+        existing_evaluation = get_existing_evaluation(
+            saved_message.id,
+            db
+        )
 
-        if next_message:
+        return {
+            "status": "in_progress",
+            "question": next_message.message,
+            "evaluation": evaluation_to_dict(existing_evaluation)
+        }
 
-            return {
-                "status": "in_progress",
-                "question": next_message.message,
-                "evaluation": evaluation_to_dict(existing_evaluation)
-            }
+    config = {
+        "configurable": {
+            "thread_id": str(interview_id)
+        }
+    }
 
-    # Continue or recover the LangGraph workflow.
+    checkpoint = interview_graph.get_state(config)
+    checkpoint_values = checkpoint.values or {}
+
+    answer_phase = checkpoint_values.get(
+        "interview_phase",
+        "main"
+    )
 
     result, already_waiting = resume_interview_graph(
         message,
@@ -440,26 +590,45 @@ def save_user_message(interview_id, message, submission_id, db, user):
         db
     )
 
-    evaluation_history = result.get("evaluation_history", [])
-
     evaluation = None
 
-    if evaluation_history:
-        evaluation = evaluation_history[-1]
+    if answer_phase == "main":
 
-    if evaluation:
-
-        existing_evaluation = save_evaluation(
-            interview_id=interview_id,
-            message_id=saved_message.id,
-            evaluation=evaluation,
-            db=db
+        evaluation_history = result.get(
+            "evaluation_history",
+            []
         )
 
-        evaluation = evaluation_to_dict(existing_evaluation)
+        if evaluation_history:
 
-    # If the graph is waiting for the next answer,
-    # save its question if it is not already saved.
+            latest_evaluation = evaluation_history[-1]
+
+            existing_evaluation = save_evaluation(
+                interview_id=interview_id,
+                message_id=saved_message.id,
+                evaluation=latest_evaluation,
+                db=db
+            )
+
+            evaluation = evaluation_to_dict(existing_evaluation)
+
+    elif answer_phase == "intro":
+
+        communication_history = result.get(
+            "communication_evaluation_history",
+            []
+        )
+
+        if communication_history:
+
+            latest_communication = communication_history[-1]
+
+            save_communication_evaluation(
+                db=db,
+                interview_id=interview_id,
+                message_id=saved_message.id,
+                evaluation=latest_communication
+            )
 
     if already_waiting or result.get("__interrupt__"):
 
@@ -467,16 +636,14 @@ def save_user_message(interview_id, message, submission_id, db, user):
 
         if question:
 
-            existing_question = db.query(
-                InterviewMessageModel
-            ).filter(
-                InterviewMessageModel.interview_id == interview_id,
-                InterviewMessageModel.sender == "assistant",
-                InterviewMessageModel.id > saved_message.id,
-                InterviewMessageModel.message == question
-            ).first()
+            existing_question = get_next_assistant_message(
+                interview_id,
+                saved_message.id,
+                db
+            )
 
             if not existing_question:
+
                 save_interview_message(
                     interview_id=interview_id,
                     sender="assistant",
@@ -490,11 +657,10 @@ def save_user_message(interview_id, message, submission_id, db, user):
             "evaluation": evaluation
         }
 
-    # Save the final report when the graph has completed.
-
     report = result.get("final_report")
 
     if report:
+
         saved_report = save_final_report(
             interview_id=interview_id,
             report=report,
@@ -504,6 +670,7 @@ def save_user_message(interview_id, message, submission_id, db, user):
         report = report_to_dict(saved_report)
 
     else:
+
         saved_report = get_existing_report(interview_id, db)
 
         if saved_report:
@@ -525,7 +692,7 @@ def save_user_message(interview_id, message, submission_id, db, user):
     }
 
 
-
+# Get interview history
 def get_interview_history(db, user):
 
     interviews = db.query(
@@ -540,7 +707,11 @@ def get_interview_history(db, user):
         InterviewModel.id == InterviewReportModel.interview_id
     ).filter(
         InterviewModel.user_id == user.id,
-        InterviewModel.status.in_(["pending", "completed"])
+        InterviewModel.status.in_([
+            "pending",
+            "in_progress",
+            "completed"
+        ])
     ).order_by(
         InterviewModel.created_at.desc()
     ).all()
@@ -549,18 +720,40 @@ def get_interview_history(db, user):
 
     for interview, role_title, overall_score in interviews:
 
+        completed_questions = db.query(
+            InterviewEvaluationModel
+        ).filter(
+            InterviewEvaluationModel.interview_id == interview.id
+        ).count()
+
+        question_count = interview.question_count or 0
+
         if interview.status == "completed":
-            completed_questions = interview.question_count
+
+            completed_questions = question_count
             progress = 100
-        else:
+
+        elif interview.status == "pending":
+
             completed_questions = 0
             progress = 0
+
+        else:
+
+            completed_questions = min(
+                completed_questions,
+                question_count
+            )
+
+            progress = round(
+                (completed_questions / question_count) * 100
+            ) if question_count > 0 else 0
 
         history.append({
             "interview_id": interview.id,
             "role_title": role_title,
             "experience_level": interview.experience_level,
-            "question_count": interview.question_count,
+            "question_count": question_count,
             "completed_questions": completed_questions,
             "progress": progress,
             "status": interview.status,
@@ -569,3 +762,136 @@ def get_interview_history(db, user):
         })
 
     return history
+
+
+# Get saved report of a completed interview
+def get_interview_report(interview_id, db, user):
+
+    interview = db.query(InterviewModel).filter(
+        InterviewModel.id == interview_id,
+        InterviewModel.user_id == user.id
+    ).first()
+
+    if not interview:
+        raise HTTPException(
+            status_code=404,
+            detail="Interview not found"
+        )
+
+    if interview.status != "completed":
+        raise HTTPException(
+            status_code=409,
+            detail="Interview is not completed yet"
+        )
+
+    report = get_existing_report(interview_id, db)
+
+    if not report:
+        raise HTTPException(
+            status_code=404,
+            detail="Interview report not found"
+        )
+
+    communication = get_communication_report(
+        interview_id,
+        db
+    )
+
+    return {
+        "interview_id": interview.id,
+        "status": interview.status,
+        "report": report_to_dict(report),
+        "communication": communication
+    }
+
+
+# Resume an existing in-progress interview
+def resume_interview(interview_id, db, user):
+
+    interview = db.query(InterviewModel).filter(
+        InterviewModel.id == interview_id,
+        InterviewModel.user_id == user.id
+    ).first()
+
+    if not interview:
+        raise HTTPException(
+            status_code=404,
+            detail="Interview not found"
+        )
+
+    if interview.status != "in_progress":
+        raise HTTPException(
+            status_code=409,
+            detail="Interview is not in progress"
+        )
+
+    config = {
+        "configurable": {
+            "thread_id": str(interview.id)
+        }
+    }
+
+    checkpoint = interview_graph.get_state(config)
+    checkpoint_values = checkpoint.values or {}
+
+    question = checkpoint_values.get("current_question")
+
+    if not question:
+        raise HTTPException(
+            status_code=409,
+            detail="No active interview question found"
+        )
+
+    messages = db.query(InterviewMessageModel).filter(
+        InterviewMessageModel.interview_id == interview.id
+    ).order_by(
+        InterviewMessageModel.created_at.asc(),
+        InterviewMessageModel.id.asc()
+    ).all()
+
+    conversation_history = []
+
+    for message in messages:
+
+        conversation_history.append({
+            "sender": message.sender,
+            "message": message.message
+        })
+
+    return {
+        "interview_id": interview.id,
+        "status": interview.status,
+        "question": question,
+        "question_number": checkpoint_values.get(
+            "question_number",
+            0
+        ),
+        "question_count": interview.question_count,
+        "interview_phase": checkpoint_values.get(
+            "interview_phase"
+        ),
+        "messages": conversation_history
+    }
+
+
+# Delete an interview
+def delete_interview(interview_id, db, user):
+
+    interview = db.query(InterviewModel).filter(
+        InterviewModel.id == interview_id,
+        InterviewModel.user_id == user.id
+    ).first()
+
+    if not interview:
+        raise HTTPException(
+            status_code=404,
+            detail="Interview not found"
+        )
+
+    db.delete(interview)
+    db.commit()
+
+    return {
+        "message": "Interview deleted successfully",
+        "interview_id": interview_id
+    }
