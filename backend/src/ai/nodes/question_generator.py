@@ -1,6 +1,5 @@
-from src.ai.llm import llm
 from src.ai.state import InterviewState
-
+from src.ai.streaming import stream_llm_response
 
 def generate_first_question(state: InterviewState):
 
@@ -38,11 +37,7 @@ def generate_first_question(state: InterviewState):
     6. Do not ask multiple questions.
     7. Return only the question.
     """
-
-    response = llm.invoke(prompt)
-
-    question = response.content.strip()
-
+    question = stream_llm_response(prompt)
     return {
         "current_question": question,
         "interview_phase" : "intro",

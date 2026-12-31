@@ -1,6 +1,6 @@
 
-from src.ai.llm import llm
 from src.ai.state import InterviewState
+from src.ai.streaming import stream_llm_response
 
 
 def generate_next_question(state: InterviewState):
@@ -14,7 +14,7 @@ def generate_next_question(state: InterviewState):
     intro_question_number = state["intro_question_number"]
     interview_phase = state["interview_phase"]
 
-    # Decide which type of question to generate
+    # Generate the next introduction question.
     if interview_phase == "intro" and intro_question_number < 3:
 
         next_intro_number = intro_question_number + 1
@@ -46,6 +46,7 @@ def generate_next_question(state: InterviewState):
         - Return only the question.
         """
 
+    # Generate the next main interview question.
     else:
 
         next_intro_number = intro_question_number
@@ -79,10 +80,8 @@ def generate_next_question(state: InterviewState):
         - Return only the question.
         """
 
-    # Generate the next question
-    response = llm.invoke(prompt)
-
-    next_question = response.content.strip()
+    # Stream the generated question.
+    next_question = stream_llm_response(prompt)
 
     return {
         "current_question": next_question,

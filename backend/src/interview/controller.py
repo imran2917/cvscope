@@ -1,8 +1,18 @@
-
+import json
+import base64
+from fastapi.responses import StreamingResponse 
 from fastapi import HTTPException
 from sqlalchemy.orm import Session
 from langgraph.types import Command
+from fastapi import UploadFile
+from starlette.concurrency import run_in_threadpool
+import re
 
+from src.ai.speech import (
+    transcribe_audio,
+    transcribe_live_audio,
+    generate_speech
+)
 from src.profile.models import ProfileModel
 from src.interview.models import (
     InterviewModel,
@@ -16,6 +26,98 @@ from src.target_job.models import TargetJobModel
 from src.user.models import UserModel
 from src.ai.graph import interview_graph
 
+# Transcribe interview audio into text
+async def transcribe_interview_audio(
+    interview_id: int,
+    audio: UploadFile,
+    db: Session,
+    user: UserModel,
+    live: bool = False
+):
+
+    try:
+        # 1. Verify interview ownership
+        interview = db.query(InterviewModel).filter(
+            InterviewModel.id == interview_id,
+            InterviewModel.user_id == user.id
+        ).first()
+
+        if not interview:
+            raise HTTPException(
+                status_code=404,
+                detail="Interview not found"
+            )
+
+        if interview.status != "in_progress":
+            raise HTTPException(
+                status_code=409,
+                detail="Interview is not in progress"
+            )
+
+        # 2. Validate audio format
+        allowed_types = {
+            "audio/webm",
+            "audio/ogg",
+            "audio/wav",
+            "audio/mp4",
+            "audio/mpeg"
+        }
+
+        content_type = (
+            audio.content_type or ""
+        ).split(";")[0].lower()
+
+        if content_type not in allowed_types:
+            raise HTTPException(
+                status_code=415,
+                detail="Unsupported audio format"
+            )
+
+        # 3. Read audio with 10 MB limit
+        audio_bytes = await audio.read(
+            10 * 1024 * 1024 + 1
+        )
+
+        if not audio_bytes:
+            raise HTTPException(
+                status_code=400,
+                detail="Audio file is empty"
+            )
+
+        if len(audio_bytes) > 10 * 1024 * 1024:
+            raise HTTPException(
+                status_code=413,
+                detail="Audio file exceeds 10 MB limit"
+            )
+
+        # 4. Select transcription mode
+        transcription_function = (
+            transcribe_live_audio if live
+            else transcribe_audio
+        )
+
+        result = await run_in_threadpool(
+            transcription_function,
+            audio_bytes
+        )
+
+        # 5. Return transcript
+        return result
+
+    except RuntimeError:
+        raise HTTPException(
+            status_code=503,
+            detail="Speech recognition model is unavailable"
+        )
+
+    except ValueError as error:
+        raise HTTPException(
+            status_code=422,
+            detail=str(error)
+        )
+
+    finally:
+        await audio.close()
 
 # Create a new interview
 def create_interview(body: InterviewCreateSchema, db: Session, user: UserModel):
@@ -145,6 +247,354 @@ def get_interview_context(interview, profile, target_job, messages):
         "final_report": None
     }
 
+def stream_graph_text(graph_input, config):
+
+    text_buffer = ""
+    for event in interview_graph.stream(
+        graph_input,
+        config,
+        stream_mode="custom"
+    ):
+        if event.get("type") != "text":
+            continue
+        text_buffer += event["content"]
+        while True:
+
+            # Find a completed sentence.
+            match = re.search(
+                r'[.!?](?:["\')\]]*)\s+|\n',
+                text_buffer
+            )
+
+            if match:
+                split_position = match.end()
+
+            elif len(text_buffer) >= 120:
+
+                # Avoid creating very long phrases.
+                split_position = text_buffer.rfind(
+                    " ",
+                    0,
+                    120
+                )
+
+                if split_position <= 0:
+                    break
+
+            else:
+                break
+
+            phrase = text_buffer[:split_position].strip()
+            text_buffer = text_buffer[split_position:].lstrip()
+
+            if not phrase:
+                continue
+
+            audio_bytes = generate_speech(phrase)
+
+            yield json.dumps({
+                "event": "speech",
+                "text": phrase,
+                "audio": base64.b64encode(
+                    audio_bytes
+                ).decode("utf-8")
+            }) + "\n"
+
+    # Generate audio for the remaining text.
+    remaining_text = text_buffer.strip()
+
+    if remaining_text:
+
+        audio_bytes = generate_speech(remaining_text)
+
+        yield json.dumps({
+            "event": "speech",
+            "text": remaining_text,
+            "audio": base64.b64encode(
+                audio_bytes
+            ).decode("utf-8")
+        }) + "\n"
+
+def stream_interview(
+    action,
+    interview_id,
+    db,
+    user,
+    message=None,
+    submission_id=None
+):
+    """
+    Centralized streaming controller for interview start and answers.
+    """
+    def send_event(event, **data):
+        return json.dumps({
+            "event": event,
+            **data
+        }) + "\n"
+
+    def generate():
+
+        try:
+
+            # Verify interview ownership.
+            interview = db.query(InterviewModel).filter(
+                InterviewModel.id == interview_id,
+                InterviewModel.user_id == user.id
+            ).first()
+
+            if not interview:
+                yield send_event("error", message="Interview not found")
+                return
+
+            config = {
+                "configurable": {
+                    "thread_id": str(interview.id)
+                }
+            }
+            # START INTERVIEW
+            if action == "start":
+                if interview.status != "pending":
+                    yield send_event(
+                        "error",
+                        message="Interview has already been started"
+                    )
+                    return
+
+                target_job = db.query(TargetJobModel).filter(
+                    TargetJobModel.id == interview.target_job_id,
+                    TargetJobModel.user_id == user.id
+                ).first()
+
+                profile = db.query(ProfileModel).filter(
+                    ProfileModel.user_id == user.id
+                ).first()
+
+                if not target_job or not profile:
+                    yield send_event(
+                        "error",
+                        message="Profile or Target Job not found"
+                    )
+                    return
+
+                messages = db.query(InterviewMessageModel).filter(
+                    InterviewMessageModel.interview_id == interview.id
+                ).order_by(
+                    InterviewMessageModel.id.asc()
+                ).all()
+
+                initial_state = get_interview_context(
+                    interview,
+                    profile,
+                    target_job,
+                    messages
+                )
+
+                for chunk in stream_graph_text(initial_state, config):
+                    yield chunk
+
+                checkpoint = interview_graph.get_state(config)
+                result = checkpoint.values or {}
+
+                question = result.get("current_question")
+
+                if not question:
+                    yield send_event(
+                        "error",
+                        message="AI could not generate the first question"
+                    )
+                    return
+
+                save_interview_message(
+                    interview_id=interview.id,
+                    sender="assistant",
+                    message=question,
+                    db=db
+                )
+
+                interview.status = "in_progress"
+                db.commit()
+
+                yield send_event(
+                    "complete",
+                    status="in_progress",
+                    question=question
+                )
+
+            # SUBMIT ANSWER
+            elif action == "answer":
+
+                if not message or not submission_id:
+                    yield send_event(
+                        "error",
+                        message="Answer and submission ID are required"
+                    )
+                    return
+
+                saved_message = get_existing_submission(
+                    interview_id,
+                    submission_id,
+                    db
+                )
+
+                if saved_message:
+
+                    if saved_message.message != message:
+                        yield send_event(
+                            "error",
+                            message="Submission ID already used"
+                        )
+                        return
+
+                else:
+
+                    if interview.status != "in_progress":
+                        yield send_event(
+                            "error",
+                            message="Interview is not in progress"
+                        )
+                        return
+
+                    saved_message = save_interview_message(
+                        interview_id,
+                        "user",
+                        message,
+                        db,
+                        submission_id
+                    )
+
+                # Return previously generated response on retry.
+                next_message = get_next_assistant_message(
+                    interview_id,
+                    saved_message.id,
+                    db
+                )
+
+                if next_message:
+                    evaluation = get_existing_evaluation(
+                        saved_message.id,
+                        db
+                    )
+                    yield send_event(
+                        "complete",
+                        status=interview.status,
+                        question=next_message.message,
+                        evaluation=evaluation_to_dict(evaluation)
+                    )
+                    return
+                checkpoint = interview_graph.get_state(config)
+                previous_state = checkpoint.values or {}
+
+                answer_phase = previous_state.get(
+                    "interview_phase",
+                    "main"
+                )
+
+                # Resume existing LangGraph checkpoint.
+                for chunk in stream_graph_text(
+                    Command(resume=message),
+                    config
+                ):
+                    yield chunk
+
+                checkpoint = interview_graph.get_state(config)
+                result = checkpoint.values or {}
+
+                evaluation = None
+
+                if answer_phase == "main":
+
+                    history = result.get("evaluation_history", [])
+
+                    if history:
+
+                        saved_evaluation = save_evaluation(
+                            interview_id,
+                            saved_message.id,
+                            history[-1],
+                            db
+                        )
+
+                        evaluation = evaluation_to_dict(
+                            saved_evaluation
+                        )
+
+                elif answer_phase == "intro":
+
+                    history = result.get(
+                        "communication_evaluation_history",
+                        []
+                    )
+
+                    if history:
+
+                        save_communication_evaluation(
+                            db,
+                            interview_id,
+                            saved_message.id,
+                            history[-1]
+                        )
+
+                # Save final report if generated.
+                report = result.get("final_report")
+
+                if report:
+
+                    saved_report = save_final_report(
+                        interview_id,
+                        report,
+                        db
+                    )
+
+                    interview.status = "completed"
+                    db.commit()
+
+                    yield send_event(
+                        "complete",
+                        status="completed",
+                        evaluation=evaluation,
+                        report=report_to_dict(saved_report)
+                    )
+
+                else:
+
+                    question = result.get("current_question")
+
+                    if question:
+
+                        save_interview_message(
+                            interview_id,
+                            "assistant",
+                            question,
+                            db
+                        )
+
+                    yield send_event(
+                        "complete",
+                        status="in_progress",
+                        question=question,
+                        evaluation=evaluation
+                    )
+
+            else:
+
+                yield send_event(
+                    "error",
+                    message="Invalid interview action"
+                )
+
+        except Exception as error:
+
+            db.rollback()
+
+            yield send_event(
+                "error",
+                message=str(error)
+            )
+
+    return StreamingResponse(
+        generate(),
+        media_type="application/x-ndjson"
+    )
 
 # Save technical answer evaluation
 def save_evaluation(interview_id, message_id, evaluation, db):
@@ -169,7 +619,6 @@ def save_evaluation(interview_id, message_id, evaluation, db):
     db.refresh(new_evaluation)
 
     return new_evaluation
-
 
 # Save communication evaluation
 def save_communication_evaluation(
@@ -205,7 +654,6 @@ def save_communication_evaluation(
 
     return communication_evaluation
 
-
 # Save final interview report
 def save_final_report(interview_id, report, db):
 
@@ -229,7 +677,6 @@ def save_final_report(interview_id, report, db):
     db.refresh(new_report)
 
     return new_report
-
 
 # Convert report model into dictionary
 def report_to_dict(report):
@@ -323,7 +770,6 @@ def get_communication_report(interview_id, db):
         "average_scores": average_scores,
         "evaluations": evaluation_list
     }
-
 
 # Resume LangGraph workflow
 def resume_interview_graph(message, interview_id, saved_message, db):
@@ -507,7 +953,7 @@ def save_user_message(interview_id, message, submission_id, db, user):
         submission_id,
         db
     )
-
+    
     if saved_message:
 
         if saved_message.message != message:

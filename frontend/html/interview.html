@@ -25,6 +25,7 @@
                     <span class="brand-symbol">C</span>
                     <span>CV<span class="brand-highlight">Scope</span></span>
                 </a>
+
                 <p class="brand-caption">CAREER PREPARATION</p>
             </div>
 
@@ -94,6 +95,7 @@
 
                 <div class="sidebar-help">
                     <div class="help-icon">?</div>
+
                     <div>
                         <h4>Need help?</h4>
                         <p>Visit our support center.</p>
@@ -109,7 +111,8 @@
                         <p>Free Account</p>
                     </div>
 
-                    <a href="#" class="profile-menu" aria-label="Profile options">
+                    <a href="#" class="profile-menu"
+                       aria-label="Profile options">
                         ⋯
                     </a>
 
@@ -132,7 +135,10 @@
             <header class="dashboard-header">
 
                 <div class="header-title">
-                    <p class="header-breadcrumb">Workspace / AI Interview</p>
+                    <p class="header-breadcrumb">
+                        Workspace / AI Interview
+                    </p>
+
                     <h1>AI Interview</h1>
                 </div>
 
@@ -144,42 +150,63 @@
 
                 <!-- PAGE HEADING -->
                 <section class="section-heading">
+
                     <div>
                         <h2>Prepare for Your Interview</h2>
+
                         <p>
-                            Select a target job to begin your personalized
-                            AI interview.
+                            Select a target job to begin your
+                            personalized AI interview.
                         </p>
                     </div>
+
                 </section>
 
 
-                <!-- TARGET JOB SELECTION -->
-                <section class="dashboard-panel" id="interview-setup-panel">
+                <!-- INTERVIEW SETUP -->
+                <section
+                    class="dashboard-panel"
+                    id="interview-setup-panel"
+                >
 
                     <div class="panel-heading">
+
                         <div>
                             <h2>Select Target Job</h2>
+
                             <p>
                                 Choose the role you want to prepare for.
                             </p>
                         </div>
+
                     </div>
 
+
+                    <!-- TARGET JOB -->
                     <div class="form-group">
 
                         <label for="interview-target-job">
                             Target Job
                         </label>
 
-                        <select id="interview-target-job" required>
+                        <select
+                            id="interview-target-job"
+                            required
+                        >
                             <option value="">
                                 Select a Target Job
                             </option>
                         </select>
 
                     </div>
-                    <div class="target-job-preview" id="target-job-preview" hidden>
+
+
+                    <!-- TARGET JOB PREVIEW -->
+                    <div
+                        class="target-job-preview"
+                        id="target-job-preview"
+                        hidden
+                    >
 
                         <h3 id="preview-job-title"></h3>
 
@@ -188,62 +215,173 @@
                         <p id="preview-job-description"></p>
 
                         <h4>Required Skills</h4>
+
                         <div id="preview-job-skills"></div>
 
                         <h4>Job Responsibilities</h4>
+
                         <ul id="preview-job-responsibilities"></ul>
 
                     </div>
+
+
+                    <!-- INTERVIEW CONFIGURATION -->
                     <div class="interview-configuration">
 
                         <h3>Interview Details</h3>
 
                         <div class="form-group">
-                            <label for="interview-experience-level">Experience Level</label>
+
+                            <label for="interview-experience-level">
+                                Experience Level
+                            </label>
+
                             <select id="interview-experience-level">
-                                <option value="fresher">Fresher</option>
-                                <option value="intermediate" selected>Intermediate</option>
-                                <option value="experienced">Experienced</option>
+
+                                <option value="fresher">
+                                    Fresher
+                                </option>
+
+                                <option value="intermediate" selected>
+                                    Intermediate
+                                </option>
+
+                                <option value="experienced">
+                                    Experienced
+                                </option>
+
                             </select>
+
                         </div>
 
+
                         <div class="form-group">
-                            <label for="interview-question-count">Number of Questions</label>
+
+                            <label for="interview-question-count">
+                                Number of Questions
+                            </label>
+
                             <select id="interview-question-count">
-                                <option value="10" selected>10 Questions</option>
-                                <option value="20" >20 Questions</option>
-                                <option value="30">30 Questions</option>
+
+                                <option value="10" selected>
+                                    10 Questions
+                                </option>
+
+                                <option value="20">
+                                    20 Questions
+                                </option>
+
+                                <option value="30">
+                                    30 Questions
+                                </option>
+
                             </select>
+
                         </div>
 
                     </div>
 
-                    <button type="button" id="start-interview-button">
+
+                    <!-- START INTERVIEW -->
+                    <button
+                        type="button"
+                        id="start-interview-button"
+                    >
                         Start Interview
                     </button>
 
                 </section>
 
-                <!-- FUTURE INTERVIEW CONTENT WILL BE ADDED HERE -->
-                <!-- LIVE INTERVIEW CHAT -->
 
-                <section class="dashboard-panel interview-chat-panel" id="interview-chat-panel" hidden>
+                <!-- INTERVIEW CHAT -->
+                <section
+                    class="dashboard-panel interview-chat-panel"
+                    id="interview-chat-panel"
+                    hidden
+                >
 
+                    <!-- CHAT HEADER -->
                     <div class="panel-heading">
+
                         <div>
                             <h2>AI Interview Conversation</h2>
-                            <p>Answer each question to continue your interview.</p>
+
+                            <p>
+                                Answer each question to continue
+                                your interview.
+                            </p>
                         </div>
 
-                        <span id="interview-progress">Question 0/10</span>
+                        <span id="interview-progress">
+                            Question 0/10
+                        </span>
+
                     </div>
+
 
                     <!-- CONVERSATION MESSAGES -->
-                    <div class="interview-messages" id="interview-messages">
+                    <div
+                        class="interview-messages"
+                        id="interview-messages"
+                    >
+                    </div>
+
+
+                    <!-- VOICE RECORDING CONTROLS -->
+                    <div class="interview-voice-controls">
+
+                        <div
+                            id="live-voice-visualizer"
+                            class="voice-visualizer"
+                        >
+
+                            <div class="voice-orb">
+
+                                <div class="voice-ring"></div>
+                                <div class="voice-ring"></div>
+
+                                <button
+                                    type="button"
+                                    id="record-answer-button"
+                                    aria-label="Start recording"
+                                    title="Start voice recording"
+                                >
+                                    <span class="mic-icon">🎙</span>
+                                </button>
+
+                            </div>
+
+
+                            <!-- AUDIO WAVEFORM -->
+                            <div
+                                id="voice-waveform"
+                                class="voice-waveform"
+                            >
+
+                                <span></span>
+                                <span></span>
+                                <span></span>
+                                <span></span>
+                                <span></span>
+                                <span></span>
+                                <span></span>
+                                <span></span>
+                                <span></span>
+
+                            </div>
+
+
+                            <!-- RECORDING STATUS -->
+                            <p id="voice-status">
+                                Click the microphone to start recording.
+                            </p>
+
+                        </div>
 
                     </div>
 
-                    <!-- ANSWER INPUT -->
+
+                    <!-- TEXT ANSWER INPUT -->
                     <div class="interview-chat-input">
 
                         <textarea
@@ -252,21 +390,38 @@
                             rows="3"
                         ></textarea>
 
-                        <button type="button" id="send-answer-button">
+                        <button
+                            type="button"
+                            id="send-answer-button"
+                        >
                             Send
                         </button>
 
                     </div>
 
-                    <button type="button" id="end-interview-button">
+
+                    <!-- END INTERVIEW -->
+                    <button
+                        type="button"
+                        id="end-interview-button"
+                    >
                         End Interview
                     </button>
 
                 </section>
 
+
+                <!-- FOOTER -->
                 <footer class="dashboard-footer">
-                    <p>© 2026 CVScope. All rights reserved.</p>
-                    <p>Build your skills. Prepare for your future.</p>
+
+                    <p>
+                        © 2026 CVScope. All rights reserved.
+                    </p>
+
+                    <p>
+                        Build your skills. Prepare for your future.
+                    </p>
+
                 </footer>
 
             </div>
@@ -274,11 +429,12 @@
         </main>
 
     </div>
-<script src="../js/api.js"></script>
-<script src="../js/interview.js"></script>
 
-<script>
-    loadInterviewTargetJobs();
-</script>
+
+    <!-- JAVASCRIPT -->
+    <script src="../js/api.js"></script>
+    <script src="../js/interview.js"></script>
+
 </body>
+
 </html>

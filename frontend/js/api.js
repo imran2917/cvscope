@@ -16,7 +16,6 @@ async function apiRequest(endpoint, options = {}) {
     if (options.body && !(options.body instanceof FormData)) {
         headers["Content-Type"] = "application/json";
     }
-    console.log("API Request:", url, options);
     const response = await fetch(url, {
         method: options.method || "GET",
         headers: headers,
