@@ -1,7 +1,4 @@
-
-/* =====================================================
-   1. INTERVIEW VARIABLES
-===================================================== */
+/* Interview session controller (setup, streaming Q&A, resume, end, and final report view) */
 
 let interviewTargetJobs = [];
 
@@ -13,1898 +10,510 @@ let pendingSubmissionId = null;
 let pendingAnswer = null;
 let pendingUserMessageElement = null;
 
+let lastQuestionSpeechEvents = [];
 
-/* =====================================================
-   2. VOICE RECORDING VARIABLES
-===================================================== */
+// ---------------------------------------------------------------------------
+// Helpers & UI Rendering
+// ---------------------------------------------------------------------------
 
-let mediaRecorder = null;
-let audioStream = null;
-let audioChunks = [];
-
-let voiceAudioContext = null;
-let voiceAnalyser = null;
-let voiceAnimationId = null;
-
-let isLiveRecording = false;
-let isTranscribing = false;
-
-let speechDetected = false;
-let silenceStartTime = null;
-
-const SILENCE_DURATION = 5000;
-const SPEECH_THRESHOLD = 0.015;
-const SPEECH_START_TIMEOUT = 30000;
-
-
-/* =====================================================
-   3. COMMON INTERVIEW HELPERS
-===================================================== */
-
-// Generate a unique ID for every answer.
 function createSubmissionId() {
-
-    return "submission-" +
-        Date.now() + "-" +
-        Math.floor(Math.random() * 1000000);
+    return `submission-${Date.now()}-${Math.floor(Math.random() * 1000000)}`;
 }
 
+function appendTextElement(parent, tag, text, className = "") {
+    const element = document.createElement(tag);
+    if (className) element.className = className;
+    element.textContent = text;
+    parent.appendChild(element);
+    return element;
+}
 
-// Load saved Target Jobs.
+function scrollMessagesToBottom() {
+    const container = document.getElementById("interview-messages");
+    if (container) container.scrollTop = container.scrollHeight;
+}
+
+function displayMessage(sender, message) {
+    const container = document.getElementById("interview-messages");
+    const className = sender === "assistant" ? "interview-message ai-message" : "interview-message user-message";
+    const element = appendTextElement(container, "div", message || "", className);
+    scrollMessagesToBottom();
+    return element;
+}
+
+function showInterviewChat() {
+    document.getElementById("interview-setup-panel").hidden = true;
+    document.getElementById("interview-chat-panel").hidden = false;
+}
+
+function setProgressText(text) {
+    document.getElementById("interview-progress").textContent = text;
+}
+
+function updateInterviewProgress(question) {
+    if (!question) return;
+    const match = question.match(/(?:^|\n)\s*\**Question\s+(\d+)/i);
+    if (match) currentQuestionNumber = Number(match[1]);
+
+    setProgressText(
+        currentQuestionNumber > 0
+            ? `Question ${currentQuestionNumber}/${currentQuestionCount}`
+            : "Interview in progress",
+    );
+}
+
+function setInterviewLoading(loading) {
+    document.getElementById("send-answer-button").disabled = loading;
+    setProgressText(
+        loading
+            ? "AI is processing your answer..."
+            : `Question ${currentQuestionNumber}/${currentQuestionCount}`,
+    );
+}
+
+// ---------------------------------------------------------------------------
+// Target Job Selection & Preview
+// ---------------------------------------------------------------------------
+
 async function loadInterviewTargetJobs() {
-
     try {
+        interviewTargetJobs = await apiRequest("/job/all_jobs");
+        const select = document.getElementById("interview-target-job");
+        select.innerHTML = '<option value="">Select Target Job</option>';
 
-        interviewTargetJobs = await apiRequest(
-            "/job/all_jobs"
-        );
-
-        const targetJobSelect = document.getElementById(
-            "interview-target-job"
-        );
-
-        targetJobSelect.innerHTML =
-            '<option value="">Select Target Job</option>';
-
-        for (let i = 0; i < interviewTargetJobs.length; i++) {
-
+        interviewTargetJobs.forEach((job) => {
             const option = document.createElement("option");
-
-            option.value = interviewTargetJobs[i].id;
-
-            option.textContent =
-                interviewTargetJobs[i].role_title;
-
-            targetJobSelect.appendChild(option);
-        }
-
+            option.value = job.id;
+            option.textContent = job.role_title;
+            select.appendChild(option);
+        });
     } catch (error) {
-
         alert(error.message);
-
-        console.log("Target jobs error:", error);
     }
 }
 
-
-// Handle Target Job selection.
-function handleTargetJobSelection() {
-
-    const selectedJobId = document.getElementById(
-        "interview-target-job"
-    ).value;
-
-    const selectedJob = interviewTargetJobs.find(
-        function (job) {
-            return job.id == selectedJobId;
-        }
-    );
-
-    displaySelectedJob(selectedJob);
-}
-
-
-// Display selected Target Job details.
 function displaySelectedJob(job) {
-
-    const preview = document.getElementById(
-        "target-job-preview"
-    );
-
+    const preview = document.getElementById("target-job-preview");
     if (!job) {
-
         preview.hidden = true;
-
         return;
     }
 
     preview.hidden = false;
+    document.getElementById("preview-job-title").textContent = job.role_title || "";
+    document.getElementById("preview-seniority").textContent = job.seniority_level || "";
+    document.getElementById("preview-job-description").textContent = job.role_description || "";
 
-    document.getElementById(
-        "preview-job-title"
-    ).textContent = job.role_title || "";
+    const skills = document.getElementById("preview-job-skills");
+    skills.innerHTML = "";
+    (job.role_skills || []).forEach((skill) => appendTextElement(skills, "span", skill));
 
-    document.getElementById(
-        "preview-seniority"
-    ).textContent = job.seniority_level || "";
-
-    document.getElementById(
-        "preview-job-description"
-    ).textContent = job.role_description || "";
-
-    const skillsContainer = document.getElementById(
-        "preview-job-skills"
-    );
-
-    skillsContainer.innerHTML = "";
-
-    const skills = job.role_skills || [];
-
-    for (let i = 0; i < skills.length; i++) {
-
-        const skill = document.createElement("span");
-
-        skill.textContent = skills[i];
-
-        skillsContainer.appendChild(skill);
-    }
-
-    const responsibilitiesContainer = document.getElementById(
-        "preview-job-responsibilities"
-    );
-
-    responsibilitiesContainer.innerHTML = "";
-
-    const responsibilities =
-        job.target_job_descriptions || [];
-
-    for (let i = 0; i < responsibilities.length; i++) {
-
-        const item = document.createElement("li");
-
-        item.textContent = responsibilities[i];
-
-        responsibilitiesContainer.appendChild(item);
-    }
+    const responsibilities = document.getElementById("preview-job-responsibilities");
+    responsibilities.innerHTML = "";
+    (job.target_job_descriptions || []).forEach((item) => appendTextElement(responsibilities, "li", item));
 }
 
-
-// Display a message in interview chat.
-function displayMessage(sender, message) {
-
-    const messagesContainer = document.getElementById(
-        "interview-messages"
-    );
-
-    const messageElement = document.createElement("div");
-
-    messageElement.className =
-        sender === "assistant"
-            ? "interview-message ai-message"
-            : "interview-message user-message";
-
-    messageElement.textContent = message || "";
-
-    messagesContainer.appendChild(messageElement);
-
-    messagesContainer.scrollTop =
-        messagesContainer.scrollHeight;
-
-    return messageElement;
+function handleTargetJobSelection() {
+    const id = document.getElementById("interview-target-job").value;
+    displaySelectedJob(interviewTargetJobs.find((item) => item.id == id));
 }
 
-
-// Create an empty AI message bubble for streaming.
-function createStreamingMessage() {
-
-    return displayMessage("assistant", "");
-}
-
-
-// Open chat panel.
-function showInterviewChat() {
-
-    document.getElementById(
-        "interview-setup-panel"
-    ).hidden = true;
-
-    document.getElementById(
-        "interview-chat-panel"
-    ).hidden = false;
-
-    document.getElementById(
-        "record-answer-button"
-    ).disabled = false;
-}
-
-
-/* =====================================================
-   4. STREAMING API HELPER
-===================================================== */
-
-// Read NDJSON events from the streaming API.
-
-// Read NDJSON events and play AI speech.
+// ---------------------------------------------------------------------------
+// NDJSON Streaming Client
+// ---------------------------------------------------------------------------
 
 async function readInterviewStream(payload, onText) {
-
-    const token = localStorage.getItem("access_token");
-
-    if (!token) {
+    if (!getAuthToken()) {
         throw new Error("Authentication token is missing.");
     }
+    if (payload.action !== "resume") {
+        lastQuestionSpeechEvents = [];
+    }
 
-    const response = await fetch(
-        `${API_BASE_URL}/interview/stream`,
-        {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json",
-                "Authorization": "jwt " + token
-            },
-            body: JSON.stringify(payload)
-        }
-    );
+    const response = await fetch(`${API_BASE_URL}/interview/stream`, {
+        method: "POST",
+        headers: getAuthHeaders(true),
+        body: JSON.stringify(payload),
+    });
 
     if (!response.ok) {
-
-        let errorMessage = "Interview streaming failed.";
-
+        let message = "Interview streaming failed.";
         try {
-            const errorData = await response.json();
-            errorMessage = errorData.detail || errorMessage;
-        } catch (error) {
-            // Use default error message.
+            const data = await response.json();
+            message = data.detail || message;
+        } catch {
+            // Keep default message when response body is not JSON.
         }
-
-        throw new Error(errorMessage);
+        throw new Error(message);
     }
 
     if (!response.body) {
-        throw new Error("Streaming response is not supported.");
+        throw new Error("Streaming is not supported.");
     }
 
     const reader = response.body.getReader();
     const decoder = new TextDecoder();
-
     let buffer = "";
     let completeEvent = null;
 
-    // Maintain sequential audio playback.
-    let audioQueue = Promise.resolve();
-
-
-    // Play one phrase and display its words.
-    async function playSpeechEvent(event) {
-
-        const words = (event.text || "")
-            .split(/\s+/)
-            .filter(Boolean);
-
-        if (!words.length || !event.audio) {
-            onText((event.text || "") + " ");
-            return;
-        }
-
-        const binary = atob(event.audio);
-        const audioBytes = new Uint8Array(binary.length);
-
-        for (let i = 0; i < binary.length; i++) {
-            audioBytes[i] = binary.charCodeAt(i);
-        }
-
-        const audioBlob = new Blob(
-            [audioBytes],
-            { type: "audio/wav" }
-        );
-
-        const audioUrl = URL.createObjectURL(audioBlob);
-        const audio = new Audio(audioUrl);
-
-        const totalCharacters = words.reduce(
-            (total, word) => total + word.length,
-            0
-        );
-
-        let displayedWords = 0;
-        let displayedCharacters = 0;
-
-
-        // Reveal words based on audio progress.
-        function revealWords() {
-
-            if (
-                !Number.isFinite(audio.duration) ||
-                audio.duration <= 0
-            ) {
-                return;
-            }
-
-            const progress = Math.min(
-                audio.currentTime / audio.duration,
-                1
-            );
-
-            const targetCharacters =
-                totalCharacters * progress;
-
-            while (displayedWords < words.length) {
-
-                const nextWord = words[displayedWords];
-
-                if (
-                    displayedCharacters + nextWord.length >
-                    targetCharacters
-                ) {
-                    break;
-                }
-
-                onText(nextWord + " ");
-
-                displayedCharacters += nextWord.length;
-                displayedWords++;
-            }
-        }
-
-        audio.addEventListener("timeupdate", revealWords);
-
-        try {
-
-            const playbackFinished = new Promise(
-                (resolve, reject) => {
-
-                    audio.addEventListener(
-                        "ended",
-                        resolve,
-                        { once: true }
-                    );
-
-                    audio.addEventListener(
-                        "error",
-                        () => reject(
-                            new Error("Audio playback failed.")
-                        ),
-                        { once: true }
-                    );
-                }
-            );
-
-            await audio.play();
-            await playbackFinished;
-
-        } catch (error) {
-
-            console.error("Speech playback error:", error);
-
-        } finally {
-
-            audio.removeEventListener(
-                "timeupdate",
-                revealWords
-            );
-
-            // Display remaining words.
-            while (displayedWords < words.length) {
-
-                onText(words[displayedWords] + " ");
-                displayedWords++;
-            }
-
-            URL.revokeObjectURL(audioUrl);
-        }
-    }
-
-
-    // Process one NDJSON event.
     function processEvent(line) {
-
-        if (!line.trim()) {
-            return;
-        }
-
+        if (!line.trim()) return;
         const event = JSON.parse(line);
 
         if (event.event === "text") {
-
-            // Support older text-only backend events.
             onText(event.content || "");
-
         } else if (event.event === "speech") {
-
-            // Queue phrases in their original order.
-            audioQueue = audioQueue.then(
-                () => playSpeechEvent(event)
-            );
-
+            lastQuestionSpeechEvents.push(event);
+            if (event.audio) {
+                audioQueue = audioQueue
+                    .then(() => playSpeechEvent(event, onText))
+                    .catch((error) => {
+                        console.error("Speech playback error:", error);
+                        onText((event.text || "") + " ");
+                    });
+            } else {
+                onText((event.text || "") + " ");
+            }
         } else if (event.event === "complete") {
-
             completeEvent = event;
-
         } else if (event.event === "error") {
-
-            throw new Error(
-                event.message || "Interview processing failed."
-            );
+            throw new Error(event.message || "Interview failed.");
         }
     }
 
-
-    // Read streaming response.
     while (true) {
-
         const { value, done } = await reader.read();
-
-        if (done) {
-            break;
-        }
-
+        if (done) break;
         buffer += decoder.decode(value, { stream: true });
-
         const lines = buffer.split("\n");
-
         buffer = lines.pop();
-
-        for (const line of lines) {
-            processEvent(line);
-        }
+        lines.forEach(processEvent);
     }
 
-    // Flush remaining decoder data.
     buffer += decoder.decode();
+    if (buffer.trim()) processEvent(buffer);
 
-    if (buffer.trim()) {
-        processEvent(buffer);
-    }
-
-    // Wait for all audio phrases to finish.
     await audioQueue;
+
+    if (isAutoVoiceMode && payload.action !== "resume" && completeEvent?.status !== "completed") {
+        startAutoRecording();
+    }
 
     return completeEvent;
 }
 
-
-
-
-/* =====================================================
-   5. INTERVIEW PROGRESS AND LOADING
-===================================================== */
-
-// Update interview progress.
-function updateInterviewProgress(question) {
-
-    const progressElement = document.getElementById(
-        "interview-progress"
-    );
-
-    if (!question) {
-        return;
-    }
-
-    const match = question.match(
-        /(?:^|\n)\s*\**Question\s+(\d+)/i
-    );
-
-    if (match) {
-
-        currentQuestionNumber = Number(match[1]);
-    }
-
-    if (currentQuestionNumber > 0 && currentQuestionCount > 0) {
-
-        progressElement.textContent =
-            `Question ${currentQuestionNumber}/${currentQuestionCount}`;
-
-    } else {
-
-        progressElement.textContent =
-            "Interview in progress";
-    }
-}
-
-
-// Show loading state.
-function setInterviewLoading(isLoading) {
-
-    const sendButton = document.getElementById(
-        "send-answer-button"
-    );
-
-    const progressElement = document.getElementById(
-        "interview-progress"
-    );
-
-    sendButton.disabled = isLoading;
-
-    if (isLoading) {
-
-        progressElement.textContent =
-            "AI is processing your answer...";
-
-    } else if (
-        currentQuestionNumber > 0 &&
-        currentQuestionCount > 0
-    ) {
-
-        progressElement.textContent =
-            `Question ${currentQuestionNumber}/${currentQuestionCount}`;
-
-    } else {
-
-        progressElement.textContent =
-            "Interview in progress";
-    }
-}
-
-
-/* =====================================================
-   6. START INTERVIEW
-===================================================== */
+// ---------------------------------------------------------------------------
+// Interview Actions (Start, Resume, Answer, End)
+// ---------------------------------------------------------------------------
 
 async function startInterview() {
-
-    const startButton = document.getElementById(
-        "start-interview-button"
-    );
-
+    const startButton = document.getElementById("start-interview-button");
     startButton.disabled = true;
 
     try {
-
         if (!currentInterviewId) {
-
-            const selectedJobId = document.getElementById(
-                "interview-target-job"
-            ).value;
-
-            if (selectedJobId === "") {
-
+            const jobId = document.getElementById("interview-target-job").value;
+            if (!jobId) {
                 alert("Please select a target job first.");
-
                 return;
             }
 
-            currentQuestionCount = Number(
-                document.getElementById(
-                    "interview-question-count"
-                ).value
-            );
-
-            const interviewData = {
-
-                target_job_id: Number(selectedJobId),
-
-                experience_level: document.getElementById(
-                    "interview-experience-level"
-                ).value,
-
-                question_count: currentQuestionCount
-            };
-
-            const createResponse = await apiRequest(
-                "/interview/create",
-                {
-                    method: "POST",
-                    body: JSON.stringify(interviewData)
-                }
-            );
-
-            currentInterviewId = createResponse.id;
+            currentQuestionCount = Number(document.getElementById("interview-question-count").value);
+            const result = await apiRequest("/interview/create", {
+                method: "POST",
+                body: JSON.stringify({
+                    target_job_id: Number(jobId),
+                    experience_level: document.getElementById("interview-experience-level").value,
+                    question_count: currentQuestionCount,
+                }),
+            });
+            currentInterviewId = result.id;
         }
 
         currentQuestionNumber = 0;
+        noSpeechRetryCount = 0;
+        isAutoVoiceMode = true;
 
         showInterviewChat();
+        document.getElementById("interview-messages").innerHTML = "";
+        setProgressText("Starting interview...");
 
-        document.getElementById(
-            "interview-messages"
-        ).innerHTML = "";
+        const endButton = document.getElementById("end-interview-button");
+        if (endButton) endButton.disabled = false;
 
-        document.getElementById(
-            "interview-progress"
-        ).textContent = "Starting interview...";
-
-        displayMessage(
-            "assistant",
-            "Welcome! Your personalized interview has started."
-        );
-
-        // Create one AI bubble for incoming text.
-        const assistantMessage = createStreamingMessage();
-
+        const assistantMessage = displayMessage("assistant", "");
         const completeEvent = await readInterviewStream(
-            {
-                action: "start",
-                interview_id: currentInterviewId
-            },
-            function (chunk) {
-
+            { action: "start", interview_id: currentInterviewId },
+            (chunk) => {
                 assistantMessage.textContent += chunk;
-
-                const messagesContainer =
-                    document.getElementById("interview-messages");
-
-                messagesContainer.scrollTop =
-                    messagesContainer.scrollHeight;
-            }
+                scrollMessagesToBottom();
+            },
         );
 
-        // Fallback if text chunks were not received.
         if (!assistantMessage.textContent) {
-
-            assistantMessage.textContent =
-                completeEvent.question || "";
+            assistantMessage.textContent = completeEvent?.question || "";
         }
-
-        updateInterviewProgress(
-            completeEvent.question ||
-            assistantMessage.textContent
-        );
-
+        updateInterviewProgress(completeEvent?.question || assistantMessage.textContent);
     } catch (error) {
-
         alert(error.message);
-
-        console.log("Interview start error:", error);
-
+        console.error("Start interview error:", error);
     } finally {
-
         startButton.disabled = false;
     }
 }
 
-
-/* =====================================================
-   7. RESUME INTERVIEW
-===================================================== */
-
 async function resumeInterview(interviewId) {
-
-    const sendButton = document.getElementById(
-        "send-answer-button"
-    );
-
-    const answerInput = document.getElementById(
-        "interview-answer"
-    );
+    const sendButton = document.getElementById("send-answer-button");
+    const answerInput = document.getElementById("interview-answer");
 
     try {
-
-        document.getElementById(
-            "interview-progress"
-        ).textContent = "Resuming your interview...";
-
         sendButton.disabled = true;
-
         answerInput.disabled = true;
+        setProgressText("Resuming interview...");
 
-        const response = await apiRequest(
-            `/interview/resume/${interviewId}`
-        );
-
+        const response = await apiRequest(`/interview/resume/${interviewId}`);
         currentInterviewId = response.interview_id;
+        currentQuestionCount = Number(response.question_count || currentQuestionCount);
+        currentQuestionNumber = Number(response.question_number || 0);
 
-        currentQuestionCount = Number(
-            response.question_count || currentQuestionCount
-        );
-
-        currentQuestionNumber = Number(
-            response.question_number || 0
-        );
-
-        if (!response.question) {
-
-            throw new Error(
-                "No current interview question was received."
-            );
-        }
+        if (!response.question) throw new Error("Current question was not received.");
 
         showInterviewChat();
+        document.getElementById("interview-messages").innerHTML = "";
+        (response.messages || []).forEach((msg) => displayMessage(msg.sender, msg.message));
+        updateInterviewProgress(response.question);
 
-        const messagesContainer = document.getElementById(
-            "interview-messages"
-        );
-
-        messagesContainer.innerHTML = "";
-
-        if (Array.isArray(response.messages)) {
-
-            response.messages.forEach(function (message) {
-
-                displayMessage(
-                    message.sender,
-                    message.message
-                );
-            });
-        }
-
-        updateInterviewProgress(
-            response.question
-        );
-
+        const endButton = document.getElementById("end-interview-button");
+        if (endButton) endButton.disabled = false;
     } catch (error) {
-
         alert(error.message);
-
-        console.log("Interview resume error:", error);
-
+        console.error("Resume error:", error);
     } finally {
-
         answerInput.disabled = false;
-
         sendButton.disabled = false;
     }
 }
 
-
-/* =====================================================
-   8. INITIALIZE INTERVIEW PAGE
-===================================================== */
-
-async function initializeInterviewFromUrl() {
-
-    const params = new URLSearchParams(
-        window.location.search
-    );
-
-    const interviewId = params.get("interview_id");
-
-    const interviewStatus = params.get("status");
-
-    const questionCount = params.get("question_count");
-
-    if (!interviewId) {
-
-        await loadInterviewTargetJobs();
-
-        return;
-    }
-
-    currentInterviewId = Number(interviewId);
-
-    currentQuestionCount = Number(
-        questionCount || 0
-    );
-
-    if (interviewStatus === "pending") {
-
-        await startInterview();
-
-        return;
-    }
-
-    if (interviewStatus === "in_progress") {
-
-        await resumeInterview(currentInterviewId);
-
-        return;
-    }
-
-    alert(
-        "Invalid interview status. Please return to interview history."
-    );
-}
-
-
-/* =====================================================
-   9. SUBMIT CANDIDATE ANSWER
-===================================================== */
-
 async function sendAnswer() {
-
-    const answerInput = document.getElementById(
-        "interview-answer"
-    );
-
-    const sendButton = document.getElementById(
-        "send-answer-button"
-    );
-
+    const answerInput = document.getElementById("interview-answer");
     const message = answerInput.value.trim();
 
-    if (isLiveRecording || isTranscribing) {
-
-        alert(
-            "Please wait until voice transcription is completed."
-        );
-
-        return;
-    }
-
-    if (!message) {
-
-        alert("Please enter your answer first.");
-
-        return;
-    }
-
-    if (!currentInterviewId) {
-
-        alert(
-            "Interview ID is missing. Please start or resume an interview."
-        );
-
+    if (!message || !currentInterviewId) {
+        alert("Please enter your answer.");
         return;
     }
 
     if (!pendingSubmissionId) {
-
         pendingSubmissionId = createSubmissionId();
-
         pendingAnswer = message;
     }
-
     if (message !== pendingAnswer) {
-
-        alert(
-            "Please retry your previous answer first."
-        );
-
+        alert("Please retry your previous answer.");
         return;
     }
 
     setInterviewLoading(true);
-
     let assistantMessage = null;
 
     try {
-
-        // Display user answer only once.
         if (!pendingUserMessageElement) {
-
-            pendingUserMessageElement = displayMessage(
-                "user",
-                pendingAnswer
-            );
+            pendingUserMessageElement = displayMessage("user", pendingAnswer);
         }
-
-        // Create AI bubble for streamed response.
-        assistantMessage = createStreamingMessage();
+        assistantMessage = displayMessage("assistant", "");
 
         const completeEvent = await readInterviewStream(
             {
                 action: "answer",
                 interview_id: currentInterviewId,
                 message: pendingAnswer,
-                submission_id: pendingSubmissionId
+                submission_id: pendingSubmissionId,
             },
-            function (chunk) {
-
+            (chunk) => {
                 assistantMessage.textContent += chunk;
-
-                const messagesContainer =
-                    document.getElementById("interview-messages");
-
-                messagesContainer.scrollTop =
-                    messagesContainer.scrollHeight;
-            }
+                scrollMessagesToBottom();
+            },
         );
 
-        // Clear pending state after successful completion.
+        if (!completeEvent) throw new Error("Interview completion event missing.");
+
         pendingSubmissionId = null;
-
         pendingAnswer = null;
-
         pendingUserMessageElement = null;
-
         answerInput.value = "";
 
-        // Handle completed interview.
         if (completeEvent.status === "completed") {
-
+            stopAutoVoiceMode();
             answerInput.disabled = true;
+            document.getElementById("send-answer-button").disabled = true;
+            setProgressText("Interview Completed");
+            assistantMessage.remove();
 
-            sendButton.disabled = true;
+            const endButton = document.getElementById("end-interview-button");
+            if (endButton) endButton.disabled = true;
 
-            document.getElementById(
-                "interview-progress"
-            ).textContent = "Interview Completed";
-
-            // Remove empty AI bubble if no question was generated.
-            if (!assistantMessage.textContent) {
-
-                assistantMessage.remove();
-            }
-
-            const reportData = await apiRequest(
-                `/interview/report/${currentInterviewId}`
-            );
-
+            const reportData = await apiRequest(`/interview/report/${currentInterviewId}`);
             displayFinalReport(reportData);
-
             return;
         }
 
-        // Fallback if no text chunks were received.
+        noSpeechRetryCount = 0;
         if (!assistantMessage.textContent) {
-
-            assistantMessage.textContent =
-                completeEvent.question || "";
+            assistantMessage.textContent = completeEvent.question || "";
         }
-
-        updateInterviewProgress(
-            completeEvent.question ||
-            assistantMessage.textContent
-        );
-
+        updateInterviewProgress(completeEvent.question || assistantMessage.textContent);
     } catch (error) {
-
         alert(error.message);
-
-        console.log(
-            "Answer streaming error:",
-            error
-        );
-
-        // Remove incomplete AI response.
-        if (assistantMessage) {
-
-            assistantMessage.remove();
-        }
-
-        // Keep pending answer and submission ID for retry.
-
+        console.error("Answer error:", error);
+        assistantMessage?.remove();
     } finally {
-
-        if (!answerInput.disabled) {
-
-            setInterviewLoading(false);
-        }
+        if (!answerInput.disabled) setInterviewLoading(false);
     }
 }
 
+async function endInterview() {
+    if (!currentInterviewId) return;
 
-/* =====================================================
-   10. FINAL INTERVIEW REPORT
-===================================================== */
+    cancelAutoRecording();
+    isAutoVoiceMode = false;
+    if (isLiveRecording) stopRecording(false);
 
-function displayFinalReport(reportData) {
+    const button = document.getElementById("end-interview-button");
+    if (button) button.disabled = true;
 
-    if (!reportData || !reportData.report) {
-
-        alert("No final report was received.");
-
-        return;
+    try {
+        await apiRequest(`/interview/end/${currentInterviewId}`, { method: "POST" });
+        setProgressText("Interview Ended");
+        document.getElementById("interview-answer").disabled = true;
+        document.getElementById("send-answer-button").disabled = true;
+        resetRecordingControls();
+    } catch (error) {
+        if (button) button.disabled = false;
+        alert(error.message);
+        console.error("End interview error:", error);
     }
-
-    const report = reportData.report;
-
-    const communication = reportData.communication;
-
-    let reportContainer = document.getElementById(
-        "interview-report"
-    );
-
-    if (!reportContainer) {
-
-        reportContainer = document.createElement("section");
-
-        reportContainer.id = "interview-report";
-
-        document.getElementById(
-            "interview-chat-panel"
-        ).appendChild(reportContainer);
-    }
-
-    reportContainer.innerHTML = "";
-
-    const heading = document.createElement("h2");
-
-    heading.textContent = "Interview Final Report";
-
-    reportContainer.appendChild(heading);
-
-    const score = document.createElement("h3");
-
-    score.textContent =
-        `Technical Overall Score: ${report.overall_score ?? "N/A"}`;
-
-    reportContainer.appendChild(score);
-
-    const summary = document.createElement("p");
-
-    summary.textContent =
-        report.summary || "No summary available.";
-
-    reportContainer.appendChild(summary);
-
-    addReportList(
-        reportContainer,
-        "Technical Strengths",
-        report.strengths
-    );
-
-    addReportList(
-        reportContainer,
-        "Technical Weaknesses",
-        report.weaknesses
-    );
-
-    addReportList(
-        reportContainer,
-        "Recommendations",
-        report.recommendations
-    );
-
-    addReportList(
-        reportContainer,
-        "Skill Analysis",
-        report.skill_analysis
-    );
-
-    if (communication) {
-
-        const communicationHeading =
-            document.createElement("h2");
-
-        communicationHeading.textContent =
-            "Communication Evaluation";
-
-        reportContainer.appendChild(
-            communicationHeading
-        );
-
-        addReportList(
-            reportContainer,
-            "Average Communication Scores",
-            communication.average_scores
-        );
-
-        displayCommunicationEvaluations(
-            reportContainer,
-            communication.evaluations
-        );
-
-    } else {
-
-        const message = document.createElement("p");
-
-        message.textContent =
-            "Communication report is not available.";
-
-        reportContainer.appendChild(message);
-    }
-
-    reportContainer.scrollIntoView({
-        behavior: "smooth",
-        block: "start"
-    });
 }
 
+// ---------------------------------------------------------------------------
+// Final Report Rendering
+// ---------------------------------------------------------------------------
 
-// Display individual communication evaluations.
-function displayCommunicationEvaluations(
-    container,
-    evaluations
-) {
-
-    if (
-        !Array.isArray(evaluations) ||
-        evaluations.length === 0
-    ) {
-
-        const message = document.createElement("p");
-
-        message.textContent =
-            "No communication evaluations available.";
-
-        container.appendChild(message);
-
-        return;
-    }
+function addReportList(container, headingText, items) {
+    if (items === null || items === undefined) return;
 
     const section = document.createElement("div");
-
-    const heading = document.createElement("h3");
-
-    heading.textContent = "Communication Feedback";
-
-    section.appendChild(heading);
-
-    for (let i = 0; i < evaluations.length; i++) {
-
-        const evaluation = evaluations[i];
-
-        const card = document.createElement("div");
-
-        card.className =
-            "communication-evaluation-card";
-
-        const answer = document.createElement("p");
-
-        answer.textContent =
-            `Answer: ${evaluation.answer || "Not available"}`;
-
-        card.appendChild(answer);
-
-        addReportList(
-            card,
-            "Communication Scores",
-            {
-                Clarity: evaluation.clarity,
-                Fluency: evaluation.fluency,
-                Confidence: evaluation.confidence,
-                Relevance: evaluation.relevance,
-                Structure: evaluation.structure
-            }
-        );
-
-        const feedback = document.createElement("p");
-
-        feedback.textContent =
-            `Feedback: ${evaluation.feedback || "No feedback available."}`;
-
-        card.appendChild(feedback);
-
-        section.appendChild(card);
-    }
-
-    container.appendChild(section);
-}
-
-
-// Create report sections safely.
-function addReportList(
-    container,
-    headingText,
-    items
-) {
-
-    if (
-        items === null ||
-        items === undefined
-    ) {
-
-        return;
-    }
-
-    const section = document.createElement("div");
-
-    const heading = document.createElement("h3");
-
-    heading.textContent = headingText;
-
-    section.appendChild(heading);
+    appendTextElement(section, "h3", headingText);
+    const list = document.createElement("ul");
 
     if (Array.isArray(items)) {
-
-        const list = document.createElement("ul");
-
-        for (let i = 0; i < items.length; i++) {
-
-            const item = document.createElement("li");
-
-            item.textContent =
-                typeof items[i] === "object"
-                    ? JSON.stringify(items[i])
-                    : String(items[i]);
-
-            list.appendChild(item);
-        }
-
-        section.appendChild(list);
-
+        items.forEach((value) => {
+            appendTextElement(list, "li", typeof value === "object" ? JSON.stringify(value) : String(value));
+        });
     } else if (typeof items === "object") {
-
-        const list = document.createElement("ul");
-
-        for (const key in items) {
-
-            const item = document.createElement("li");
-
-            item.textContent =
-                `${key}: ${items[key]}`;
-
-            list.appendChild(item);
-        }
-
-        section.appendChild(list);
-
+        Object.entries(items).forEach(([key, value]) => {
+            appendTextElement(list, "li", `${key}: ${value}`);
+        });
     } else {
-
-        const paragraph = document.createElement("p");
-
-        paragraph.textContent = String(items);
-
-        section.appendChild(paragraph);
+        appendTextElement(list, "li", String(items));
     }
+
+    section.appendChild(list);
+    container.appendChild(section);
+}
+
+function displayCommunicationEvaluations(container, evaluations) {
+    if (!Array.isArray(evaluations) || !evaluations.length) return;
+
+    const section = document.createElement("div");
+    appendTextElement(section, "h3", "Communication Feedback");
+
+    evaluations.forEach((evaluation) => {
+        const card = document.createElement("div");
+        card.className = "communication-evaluation-card";
+        appendTextElement(card, "p", `Answer: ${evaluation.answer || "Not available"}`);
+        addReportList(card, "Communication Scores", {
+            Clarity: evaluation.clarity,
+            Fluency: evaluation.fluency,
+            Confidence: evaluation.confidence,
+            Relevance: evaluation.relevance,
+            Structure: evaluation.structure,
+        });
+        appendTextElement(card, "p", `Feedback: ${evaluation.feedback || "No feedback available."}`);
+        section.appendChild(card);
+    });
 
     container.appendChild(section);
 }
 
-
-/* =====================================================
-   11. VOICE VISUALIZER
-===================================================== */
-
-async function startVoiceVisualizer(stream) {
-
-    const visualizer = document.getElementById(
-        "live-voice-visualizer"
-    );
-
-    const waveform = document.querySelectorAll(
-        "#voice-waveform span"
-    );
-
-    voiceAudioContext = new AudioContext();
-
-    await voiceAudioContext.resume();
-
-    voiceAnalyser = voiceAudioContext.createAnalyser();
-
-    voiceAnalyser.fftSize = 2048;
-
-    const microphone =
-        voiceAudioContext.createMediaStreamSource(stream);
-
-    microphone.connect(voiceAnalyser);
-
-    const audioData = new Uint8Array(
-        voiceAnalyser.fftSize
-    );
-
-    visualizer.classList.add("recording");
-
-    function animateWaveform() {
-
-        if (!voiceAnalyser) {
-            return;
-        }
-
-        voiceAnalyser.getByteTimeDomainData(
-            audioData
-        );
-
-        let sum = 0;
-
-        for (const value of audioData) {
-
-            const normalized = (value - 128) / 128;
-
-            sum += normalized * normalized;
-        }
-
-        const volume = Math.sqrt(
-            sum / audioData.length
-        );
-
-        waveform.forEach(function (bar, index) {
-
-            const variation = Math.abs(
-                Math.sin(Date.now() / 150 + index)
-            );
-
-            const height = Math.max(
-                5,
-                Math.min(40, volume * 180 * variation)
-            );
-
-            bar.style.height = `${height}px`;
-        });
-
-        voiceAnimationId = requestAnimationFrame(
-            animateWaveform
-        );
-    }
-
-    animateWaveform();
-}
-
-
-// Stop voice visualizer.
-function stopVoiceVisualizer() {
-
-    if (voiceAnimationId) {
-
-        cancelAnimationFrame(voiceAnimationId);
-
-        voiceAnimationId = null;
-    }
-
-    if (voiceAudioContext) {
-
-        voiceAudioContext.close();
-
-        voiceAudioContext = null;
-    }
-
-    voiceAnalyser = null;
-
-    const visualizer = document.getElementById(
-        "live-voice-visualizer"
-    );
-
-    if (visualizer) {
-
-        visualizer.classList.remove("recording");
-    }
-
-    document.querySelectorAll(
-        "#voice-waveform span"
-    ).forEach(function (bar) {
-
-        bar.style.height = "8px";
-    });
-}
-
-
-/* =====================================================
-   12. AUDIO FORMAT SELECTION
-===================================================== */
-
-// Select a browser-supported audio format.
-function getSupportedAudioMimeType() {
-
-    const formats = [
-        "audio/webm;codecs=opus",
-        "audio/webm",
-        "audio/ogg;codecs=opus",
-        "audio/mp4"
-    ];
-
-    for (const format of formats) {
-
-        if (MediaRecorder.isTypeSupported(format)) {
-
-            return format;
-        }
-    }
-
-    return "";
-}
-
-
-/* =====================================================
-   13. SPEECH AND SILENCE DETECTION
-===================================================== */
-
-function getMicrophoneVolume() {
-
-    if (!voiceAnalyser) {
-        return 0;
-    }
-
-    const audioData = new Uint8Array(
-        voiceAnalyser.fftSize
-    );
-
-    voiceAnalyser.getByteTimeDomainData(
-        audioData
-    );
-
-    let sum = 0;
-
-    for (const value of audioData) {
-
-        const normalized = (value - 128) / 128;
-
-        sum += normalized * normalized;
-    }
-
-    return Math.sqrt(
-        sum / audioData.length
-    );
-}
-
-
-// Monitor microphone volume and detect silence.
-function monitorSpeechActivity() {
-
-    if (!isLiveRecording) {
+function displayFinalReport(data) {
+    if (!data?.report) {
+        alert("No final report received.");
         return;
     }
 
-    const volume = getMicrophoneVolume();
-
-    const currentTime = Date.now();
-
-    // Detect when candidate starts speaking.
-    if (volume >= SPEECH_THRESHOLD) {
-
-        speechDetected = true;
-
-        silenceStartTime = null;
-
-        document.getElementById(
-            "voice-status"
-        ).textContent = "Listening...";
-
-    } else if (speechDetected) {
-
-        // Start silence timer after speech.
-        if (silenceStartTime === null) {
-
-            silenceStartTime = currentTime;
-        }
-
-        const silenceDuration =
-            currentTime - silenceStartTime;
-
-        if (silenceDuration >= SILENCE_DURATION) {
-
-            document.getElementById(
-                "voice-status"
-            ).textContent =
-                "Silence detected. Processing your answer...";
-
-            stopRecording();
-
-            return;
-        }
+    const { report, communication } = data;
+    let container = document.getElementById("interview-report");
+    if (!container) {
+        container = document.createElement("section");
+        container.id = "interview-report";
+        document.getElementById("interview-chat-panel").appendChild(container);
     }
 
-    // Avoid recording forever if no speech is detected.
-    if (
-        !speechDetected &&
-        currentTime - recordingStartTime >= SPEECH_START_TIMEOUT
-    ) {
+    container.innerHTML = "";
+    appendTextElement(container, "h2", "Interview Final Report");
+    appendTextElement(container, "h3", `Technical Overall Score: ${report.overall_score ?? "N/A"}`);
+    appendTextElement(container, "p", report.summary || "No summary available.");
 
-        document.getElementById(
-            "voice-status"
-        ).textContent =
-            "No speech detected. Please try again.";
+    addReportList(container, "Technical Strengths", report.strengths);
+    addReportList(container, "Technical Weaknesses", report.weaknesses);
+    addReportList(container, "Recommendations", report.recommendations);
+    addReportList(container, "Skill Analysis", report.skill_analysis);
 
-        stopRecording(false);
-
-        return;
+    if (communication) {
+        appendTextElement(container, "h2", "Communication Evaluation");
+        addReportList(container, "Average Communication Scores", communication.average_scores);
+        displayCommunicationEvaluations(container, communication.evaluations);
     }
 
-    voiceAnimationId = requestAnimationFrame(
-        monitorSpeechActivity
-    );
+    container.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
+// ---------------------------------------------------------------------------
+// Initialization
+// ---------------------------------------------------------------------------
 
-/* =====================================================
-   14. START RECORDING
-===================================================== */
+async function initializeInterviewFromUrl() {
+    const params = new URLSearchParams(window.location.search);
+    const interviewId = params.get("interview_id");
+    const status = params.get("status");
+    currentQuestionCount = Number(params.get("question_count") || 0);
 
-let recordingStartTime = 0;
-
-async function startRecording() {
-
-    const recordButton = document.getElementById(
-        "record-answer-button"
-    );
-
-    const status = document.getElementById(
-        "voice-status"
-    );
-
-    if (!currentInterviewId) {
-
-        alert("Start or resume an interview first.");
-
+    if (!interviewId) {
+        await loadInterviewTargetJobs();
         return;
     }
 
-    if (
-        !navigator.mediaDevices ||
-        !navigator.mediaDevices.getUserMedia
-    ) {
-
-        alert(
-            "Microphone access is unavailable. Open this page using localhost or HTTPS."
-        );
-
-        return;
-    }
-
-    if (!window.MediaRecorder) {
-
-        alert(
-            "Your browser does not support audio recording."
-        );
-
-        return;
-    }
-
-    try {
-
-        recordButton.disabled = true;
-
-        status.textContent =
-            "Requesting microphone permission...";
-
-        // Request microphone with browser audio processing.
-        audioStream = await navigator.mediaDevices.getUserMedia({
-
-            audio: {
-                echoCancellation: true,
-                noiseSuppression: true,
-                autoGainControl: true
-            }
-        });
-
-        const mimeType = getSupportedAudioMimeType();
-
-        const recorderOptions = mimeType
-            ? { mimeType: mimeType }
-            : {};
-
-        mediaRecorder = new MediaRecorder(
-            audioStream,
-            recorderOptions
-        );
-
-        // Reset recording state.
-        audioChunks = [];
-
-        speechDetected = false;
-
-        silenceStartTime = null;
-
-        recordingStartTime = Date.now();
-
-        // Collect complete audio recording.
-        mediaRecorder.ondataavailable = function (event) {
-
-            if (event.data && event.data.size > 0) {
-
-                audioChunks.push(event.data);
-            }
-        };
-
-        // Process audio after recording stops.
-        mediaRecorder.onstop = async function () {
-
-            if (mediaRecorder.shouldProcessAudio === false) {
-
-                resetRecordingControls();
-
-                return;
-            }
-
-            const audioBlob = new Blob(
-                audioChunks,
-                {
-                    type: mediaRecorder.mimeType ||
-                        "audio/webm"
-                }
-            );
-
-            await finishRecording(audioBlob);
-        };
-
-        // Start recording.
-        mediaRecorder.start(1000);
-
-        isLiveRecording = true;
-
-        await startVoiceVisualizer(audioStream);
-
-        recordButton.disabled = false;
-
-        recordButton.textContent = "Stop Recording";
-
-        status.textContent =
-            "Listening... speak your answer.";
-
-        // Start speech and silence monitoring.
-        monitorSpeechActivity();
-
-    } catch (error) {
-
-        console.error(
-            "Microphone recording error:",
-            error
-        );
-
-        status.textContent =
-            "Could not start recording.";
-
-        resetRecordingControls();
-
-        alert(error.message);
-    }
-}
-
-
-/* =====================================================
-   15. STOP RECORDING
-===================================================== */
-
-function stopRecording(processAudio = true) {
-
-    if (!isLiveRecording) {
-        return;
-    }
-
-    isLiveRecording = false;
-
-    const recordButton = document.getElementById(
-        "record-answer-button"
-    );
-
-    recordButton.disabled = true;
-
-    if (voiceAnimationId) {
-
-        cancelAnimationFrame(voiceAnimationId);
-
-        voiceAnimationId = null;
-    }
-
-    if (
-        mediaRecorder &&
-        mediaRecorder.state !== "inactive"
-    ) {
-
-        mediaRecorder.shouldProcessAudio = processAudio;
-
-        mediaRecorder.stop();
-
+    currentInterviewId = Number(interviewId);
+    if (status === "pending") {
+        await startInterview();
+    } else if (status === "in_progress") {
+        await resumeInterview(currentInterviewId);
     } else {
-
-        resetRecordingControls();
-    }
-
-    stopVoiceVisualizer();
-}
-
-
-/* =====================================================
-   16. FINAL AUDIO TRANSCRIPTION
-===================================================== */
-
-async function transcribeRecordedAudio(audioBlob) {
-
-    if (!currentInterviewId) {
-
-        throw new Error("Interview ID is missing.");
-    }
-
-    if (!audioBlob || audioBlob.size === 0) {
-
-        throw new Error("Recording contains no audio.");
-    }
-
-    const formData = new FormData();
-
-    formData.append(
-        "audio",
-        audioBlob,
-        "interview-answer.webm"
-    );
-
-    const token = localStorage.getItem("access_token");
-
-    if (!token) {
-
-        throw new Error("Authentication token is missing.");
-    }
-
-    const response = await fetch(
-        `${API_BASE_URL}/interview/transcribe?interview_id=${currentInterviewId}`,
-        {
-            method: "POST",
-
-            headers: {
-                "Authorization": "jwt " + token
-            },
-
-            body: formData
-        }
-    );
-
-    const result = await response.json();
-
-    if (!response.ok) {
-
-        throw new Error(
-            result.detail || "Audio transcription failed."
-        );
-    }
-
-    if (!result.transcript || !result.transcript.trim()) {
-
-        throw new Error("No reliable speech detected.");
-    }
-
-    return result.transcript.trim();
-}
-
-
-/* =====================================================
-   17. FINISH RECORDING AND SUBMIT ANSWER
-===================================================== */
-
-async function finishRecording(audioBlob) {
-
-    const recordButton = document.getElementById(
-        "record-answer-button"
-    );
-
-    const status = document.getElementById(
-        "voice-status"
-    );
-
-    isTranscribing = true;
-
-    recordButton.disabled = true;
-
-    status.textContent =
-        "Transcribing your complete answer...";
-
-    try {
-
-        // Send complete audio to Whisper once.
-        const transcript = await transcribeRecordedAudio(
-            audioBlob
-        );
-
-        // Put transcript in the answer input.
-        document.getElementById(
-            "interview-answer"
-        ).value = transcript;
-
-        status.textContent =
-            "Transcription complete. Submitting your answer...";
-
-        // Submit using the streaming interview API.
-        isTranscribing = false;
-
-        await sendAnswer();
-
-        status.textContent =
-            "Answer processed. You can record your next answer.";
-
-    } catch (error) {
-
-        console.error(
-            "Voice transcription error:",
-            error
-        );
-
-        status.textContent =
-            error.message || "Transcription failed.";
-
-        alert(
-            "Voice transcription failed: " + error.message
-        );
-
-    } finally {
-
-        isTranscribing = false;
-
-        resetRecordingControls();
+        alert("Invalid interview status.");
     }
 }
 
+document.getElementById("interview-target-job")?.addEventListener("change", handleTargetJobSelection);
+document.getElementById("start-interview-button")?.addEventListener("click", (event) => {
+    event.preventDefault();
+    startInterview();
+});
+document.getElementById("send-answer-button")?.addEventListener("click", (event) => {
+    event.preventDefault();
+    sendAnswer();
+});
+document.getElementById("end-interview-button")?.addEventListener("click", (event) => {
+    event.preventDefault();
+    endInterview();
+});
 
-/* =====================================================
-   18. RECORDING CONTROLS
-===================================================== */
-
-function toggleRecording() {
-
-    if (isTranscribing) {
-        return;
-    }
-
-    if (isLiveRecording) {
-
-        // Candidate manually stops recording.
-        document.getElementById(
-            "voice-status"
-        ).textContent =
-            "Finalizing your answer...";
-
-        stopRecording();
-
-    } else {
-
-        startRecording();
-    }
-}
-
-
-// Reset microphone and audio resources.
-function resetRecordingControls() {
-
-    isLiveRecording = false;
-
-    if (audioStream) {
-
-        audioStream.getTracks().forEach(
-            track => track.stop()
-        );
-
-        audioStream = null;
-    }
-
-    if (voiceAnimationId) {
-
-        cancelAnimationFrame(voiceAnimationId);
-
-        voiceAnimationId = null;
-    }
-
-    if (voiceAudioContext) {
-
-        voiceAudioContext.close();
-
-        voiceAudioContext = null;
-    }
-
-    voiceAnalyser = null;
-
-    mediaRecorder = null;
-
-    audioChunks = [];
-
-    speechDetected = false;
-
-    silenceStartTime = null;
-
-    const recordButton = document.getElementById(
-        "record-answer-button"
-    );
-
-    if (recordButton) {
-
-        recordButton.disabled = false;
-
-        recordButton.textContent = "Start Recording";
-    }
-
-    const visualizer = document.getElementById(
-        "live-voice-visualizer"
-    );
-
-    if (visualizer) {
-
-        visualizer.classList.remove("recording");
-    }
-
-    document.querySelectorAll(
-        "#voice-waveform span"
-    ).forEach(function (bar) {
-
-        bar.style.height = "8px";
-    });
-}
-
-
-/* =====================================================
-   19. EVENT LISTENERS
-===================================================== */
-
-// Target Job selection.
-document.getElementById(
-    "interview-target-job"
-).addEventListener(
-    "change",
-    handleTargetJobSelection
-);
-
-
-// Start interview.
-document.getElementById(
-    "start-interview-button"
-).addEventListener(
-    "click",
-    startInterview
-);
-
-
-// Submit text answer.
-document.getElementById(
-    "send-answer-button"
-).addEventListener(
-    "click",
-    sendAnswer
-);
-
-
-// Start or stop voice recording.
-document.getElementById(
-    "record-answer-button"
-).addEventListener(
-    "click",
-    toggleRecording
-);
-
-
-// Initialize interview page.
 initializeInterviewFromUrl();

@@ -1,18 +1,16 @@
-from pydantic import BaseModel, Field
-from typing import Literal
+from datetime import datetime
+from typing import Literal, Optional
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class InterviewCreateSchema(BaseModel):
-
     target_job_id: int
-
     experience_level: Literal["fresher", "intermediate", "experienced"]
-
     question_count: int = Field(..., ge=10, le=30)
 
 
-from datetime import datetime
 class InterviewResponseSchema(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
 
     id: int
     user_id: int
@@ -22,18 +20,19 @@ class InterviewResponseSchema(BaseModel):
     status: str
     created_at: datetime
 
-    model_config = {
-        "from_attributes": True
-    }
 
 class InterviewMessageCreateSchema(BaseModel):
-
     interview_id: int
-
     submission_id: str = Field(..., min_length=1, max_length=100)
-
     message: str
 
-class InterviewStartSchema(BaseModel):
 
+class InterviewStartSchema(BaseModel):
     interview_id: int
+
+
+class InterviewStreamSchema(BaseModel):
+    action: Literal["start", "answer"]
+    interview_id: int
+    message: Optional[str] = None
+    submission_id: Optional[str] = None

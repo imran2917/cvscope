@@ -10,7 +10,8 @@ from src.interview.models import (
     InterviewModel,
     InterviewMessageModel,
     InterviewEvaluationModel,
-    InterviewReportModel
+    InterviewCommunicationEvaluationModel,
+    InterviewReportModel,
 )
 from src.utils.db import Base 
 

@@ -1,19 +1,21 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
+
 
 class UserSchema(BaseModel):
-    name : str 
-    username : str
-    email : str 
-    password : str
-
-
-class UserResponseSchema(BaseModel): 
-    name : str
+    name: str
     username: str
-    email : str
+    email: str
+    password: str
+
+
+class UserResponseSchema(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    name: str
+    username: str
+    email: str
+
 
 class LoginSchema(BaseModel):
-    username : str
-    password : str
-
-################################################################################
+    username: str
+    password: str

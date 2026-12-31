@@ -1,31 +1,39 @@
-
 const API_BASE_URL = "http://127.0.0.1:8000";
 
-async function apiRequest(endpoint, options = {}) {
+function getAuthToken() {
+    return localStorage.getItem("access_token");
+}
 
-    const url = API_BASE_URL + endpoint;
-
-    const token = localStorage.getItem("access_token");
-
+function getAuthHeaders(includeJson = false) {
     const headers = {};
+    const token = getAuthToken();
 
     if (token) {
-        headers["Authorization"] = "jwt " + token;
+        headers["Authorization"] = `jwt ${token}`;
     }
-
-    if (options.body && !(options.body instanceof FormData)) {
+    if (includeJson) {
         headers["Content-Type"] = "application/json";
     }
-    const response = await fetch(url, {
+    return headers;
+}
+
+async function apiRequest(endpoint, options = {}) {
+    const isFormData = options.body instanceof FormData;
+    const response = await fetch(`${API_BASE_URL}${endpoint}`, {
         method: options.method || "GET",
-        headers: headers,
-        body: options.body
+        headers: getAuthHeaders(Boolean(options.body) && !isFormData),
+        body: options.body,
     });
 
-    const data = await response.json();
+    let data = null;
+    try {
+        data = await response.json();
+    } catch {
+        data = null;
+    }
 
     if (!response.ok) {
-        throw new Error(data.detail || "Something went wrong");
+        throw new Error(data?.detail || "Something went wrong");
     }
 
     return data;
