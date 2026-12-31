@@ -41,6 +41,7 @@ if (loginForm) {
                 body: JSON.stringify({ username, password }),
             });
             localStorage.setItem("access_token", data.token);
+            localStorage.setItem("cvscope_username", username);
             window.location.href = "dashboard.html";
         } catch (error) {
             alert(error.message || "Login failed!");

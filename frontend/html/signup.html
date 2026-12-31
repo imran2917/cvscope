@@ -1,13 +1,13 @@
-
 <!DOCTYPE html>
 <html lang="en">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sign Up | CVScope</title>
+    <title>Create Account | CVScope</title>
     <link rel="stylesheet" href="../css/style.css">
     <link rel="stylesheet" href="../css/responsive.css">
+    <link rel="stylesheet" href="../css/theme-emerald.css">
 </head>
 
 <body>
@@ -15,63 +15,70 @@
     <main class="auth-layout">
 
         <section class="auth-info">
-            <a class="auth-logo" href="../index.html">CVScope</a>
+            <a class="auth-logo" href="../index.html">CV<span>Scope</span></a>
 
             <div>
+                <span class="auth-eyebrow">Start Practicing Free</span>
                 <h1>Build Your Future with CVScope</h1>
                 <p>
-                    Take control of your career preparation
-                    with personalized AI-powered guidance.
+                    Create your account to upload your resume, define target roles,
+                    and launch tailored AI mock interviews in minutes.
                 </p>
 
-                <ul>
-                    <li>Discover your skill gaps</li>
-                    <li>Improve your resume</li>
-                    <li>Practice job interviews</li>
+                <ul class="auth-feature-list">
+                    <li>
+                        <span class="auth-check" aria-hidden="true">✓</span>
+                        <span>Personalized Technical &amp; Behavioral Practice</span>
+                    </li>
+                    <li>
+                        <span class="auth-check" aria-hidden="true">✓</span>
+                        <span>Adaptive Follow-Up Questions</span>
+                    </li>
+                    <li>
+                        <span class="auth-check" aria-hidden="true">✓</span>
+                        <span>Full Interview History &amp; Progress Tracking</span>
+                    </li>
                 </ul>
             </div>
 
-            <p class="auth-footer">Start preparing for your next opportunity.</p>
+            <p class="auth-footer">Start preparing for your next opportunity today.</p>
         </section>
 
         <section class="auth-form-section">
             <form class="auth-form" id="signup-form">
 
                 <h2>Create Account</h2>
-                <p>Join CVScope and start your journey.</p>
+                <p>Join CVScope and launch your first mock interview.</p>
 
                 <label for="name">Full Name</label>
-                <input type="text" id="name" name="name"
-                    placeholder="Enter your full name" required>
+                <input type="text" id="name" name="name" placeholder="Enter your full name" required>
 
                 <label for="email">Email Address</label>
-                <input type="email" id="email" name="email"
-                    placeholder="Enter your email" required>
-                <label for="username">Username</label> 
-                <input type="text" id="username" name="username"
-                    placeholder="Enter your username" required>
+                <input type="email" id="email" name="email" placeholder="Enter your email" required>
+
+                <label for="username">Username</label>
+                <input type="text" id="username" name="username" placeholder="Choose a username" required>
 
                 <label for="password">Password</label>
-                <input type="password" id="password" name="password"
-                    placeholder="Create a password" required>
+                <input type="password" id="password" name="password" placeholder="Create a password" required>
 
                 <label for="confirm-password">Confirm Password</label>
-                <input type="password" id="confirm-password"
-                    name="confirm_password"
-                    placeholder="Confirm your password" required>
+                <input type="password" id="confirm-password" name="confirm_password" placeholder="Confirm your password" required>
 
-                <button type="submit" class="btn">Create Account</button>
+                <button type="submit" class="btn">Create Account →</button>
 
                 <p class="auth-switch">
                     Already have an account?
-                    <a href="login.html">Login</a>
+                    <a href="login.html">Sign In</a>
                 </p>
 
             </form>
         </section>
 
     </main>
-<script src="../js/api.js"></script>
-<script src="../js/auth.js"></script>
+
+    <script src="../js/api.js"></script>
+    <script src="../js/auth.js"></script>
 </body>
+
 </html>

@@ -1,765 +1,437 @@
-/* ==============================
-   Interview History Page
-================================ */
+/* ============================================================================
+   CVScope Interview History & Report Modal — Clean Dark-Emerald Card Theme
+   ============================================================================ */
 
 .interview-history-page {
-    max-width: 1150px;
-    margin: 25px auto;
-    padding: 20px;
-    box-sizing: border-box;
+    max-width: 1180px;
+    margin: 0 auto;
 }
 
-.history-header {
-    margin-bottom: 30px;
-}
-
-.history-header h1 {
-    font-size: 28px;
-    font-weight: 700;
-    color: #172033;
-    margin-bottom: 8px;
-}
-
-.history-header p {
-    color: #64748b;
-    font-size: 15px;
-}
-
-
-/* ==============================
-   Statistics
-================================ */
-
-.history-stats {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 18px;
-    margin-bottom: 40px;
-}
-
-.stat-card {
-    background: #ffffff;
-    border: 1px solid #e8edf5;
-    border-radius: 16px;
-    padding: 22px;
-    box-shadow: 0 4px 15px rgba(15, 23, 42, 0.04);
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
-}
-
-.stat-card:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 10px 25px rgba(15, 23, 42, 0.07);
-}
-
-.stat-icon {
-    width: 42px;
-    height: 42px;
+.history-top-bar {
     display: flex;
     align-items: center;
-    justify-content: center;
-    border-radius: 12px;
-    font-size: 21px;
-    font-weight: 700;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 22px;
+}
+
+.history-top-bar h2 {
+    font-size: 26px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: #0f172a;
+}
+
+.history-top-bar p {
+    font-size: 14px;
+    color: #64748b;
+    margin-top: 3px;
+}
+
+.history-kpi-grid {
+    margin-bottom: 32px;
+}
+
+/* Sections */
+.history-section {
+    margin-bottom: 36px;
+}
+
+.history-section-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
     margin-bottom: 16px;
 }
 
-.blue-icon {
-    background: #eff6ff;
-    color: #2563eb;
+.history-section-heading h2 {
+    font-size: 19px;
+    font-weight: 800;
+    color: #0f172a;
+    letter-spacing: -0.01em;
 }
 
-.orange-icon {
-    background: #fff7ed;
-    color: #ea580c;
-}
-
-.green-icon {
-    background: #f0fdf4;
-    color: #16a34a;
-}
-
-.purple-icon {
-    background: #f5f3ff;
-    color: #7c3aed;
-}
-
-.stat-card p {
-    color: #64748b;
-    font-size: 13px;
-    margin-bottom: 8px;
-}
-
-.stat-card h2 {
-    color: #172033;
-    font-size: 27px;
+.history-section-pill {
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: #e6fbf6;
+    border: 1px solid #99f6e4;
+    color: #0f766e;
+    font-size: 12px;
     font-weight: 700;
-    margin: 0;
 }
 
-
-/* ==============================
-   History Sections
-================================ */
-
-.history-section {
-    margin-bottom: 42px;
-}
-
-.history-section h2 {
-    font-size: 21px;
-    font-weight: 700;
-    color: #172033;
-    margin-bottom: 20px;
-}
-
-#pending-interviews,
-#completed-interviews {
+.history-card-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 22px;
+    gap: 18px;
 }
 
-
-/* ==============================
-   Interview Cards
-================================ */
-
-.history-card {
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
+.empty-message {
+    grid-column: 1 / -1;
+    padding: 28px 20px;
+    border-radius: 16px;
     background: #ffffff;
-    border: 1px solid #e8edf5;
-    border-radius: 17px;
-    padding: 24px;
-    box-shadow: 0 5px 20px rgba(15, 23, 42, 0.04);
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
-    box-sizing: border-box;
+    border: 1px dashed #cbd5e1;
+    color: #64748b;
+    text-align: center;
+    font-size: 14.5px;
+}
+
+/* Interview Cards (dark charcoal matching Dashboard) */
+.history-card {
+    background:
+        radial-gradient(ellipse 75% 70% at 92% 8%, rgba(16, 185, 129, 0.08), transparent 65%),
+        #161817;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 18px;
+    padding: 22px;
+    color: #ffffff;
+    box-shadow: 0 10px 28px rgba(2, 9, 8, 0.12);
+    transition: transform 0.2s ease, border-color 0.2s ease;
 }
 
 .history-card:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 12px 28px rgba(15, 23, 42, 0.09);
+    transform: translateY(-2px);
+    border-color: rgba(16, 185, 129, 0.35);
 }
 
 .card-top {
     display: flex;
-    justify-content: space-between;
     align-items: center;
-    gap: 12px;
-    margin-bottom: 24px;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
 }
 
 .card-label {
-    color: #64748b;
     font-size: 11px;
     font-weight: 700;
-    letter-spacing: 0.8px;
+    letter-spacing: 0.08em;
+    color: rgba(255, 255, 255, 0.58);
+    text-transform: uppercase;
 }
 
 .status-badge {
-    padding: 7px 12px;
-    border-radius: 20px;
-    font-size: 12px;
-    font-weight: 600;
-    white-space: nowrap;
+    padding: 4px 11px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 700;
 }
 
 .pending-badge {
-    background: #fff7ed;
-    color: #c2410c;
+    background: rgba(251, 191, 36, 0.16);
+    color: #fcd34d;
+    border: 1px solid rgba(251, 191, 36, 0.3);
 }
 
 .completed-badge {
-    background: #dcfce7;
-    color: #15803d;
+    background: rgba(16, 185, 129, 0.18);
+    color: #6ee7b7;
+    border: 1px solid rgba(16, 185, 129, 0.35);
 }
 
 .card-title {
-    color: #172033;
-    font-size: 20px;
+    font-size: 19px;
     font-weight: 700;
-    margin: 0 0 20px;
-    overflow-wrap: anywhere;
+    color: #ffffff;
+    margin-bottom: 14px;
+    line-height: 1.3;
 }
 
 .card-details {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 12px;
-    margin-bottom: 22px;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 16px;
 }
 
 .card-detail-item {
-    background: #f8fafc;
-    border: 1px solid #edf1f6;
+    background: #232726;
+    border: 1px solid rgba(255, 255, 255, 0.06);
     border-radius: 11px;
-    padding: 13px;
-    min-width: 0;
+    padding: 9px 11px;
 }
 
 .card-detail-item span {
     display: block;
-    color: #64748b;
-    font-size: 12px;
-    margin-bottom: 7px;
+    font-size: 10.5px;
+    color: rgba(255, 255, 255, 0.55);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-bottom: 3px;
 }
 
 .card-detail-item strong {
-    display: block;
-    color: #172033;
-    font-size: 15px;
-    font-weight: 600;
+    font-size: 13px;
+    color: #ffffff;
     text-transform: capitalize;
-    overflow-wrap: anywhere;
 }
 
-
-/* ==============================
-   Progress and Scores
-================================ */
-
-.progress-section {
-    margin-top: auto;
-    margin-bottom: 22px;
-}
-
-.progress-info {
+.progress-info,
+.score-section {
     display: flex;
-    justify-content: space-between;
     align-items: center;
-    gap: 10px;
-    margin-bottom: 10px;
+    justify-content: space-between;
+    font-size: 13px;
+    color: rgba(255, 255, 255, 0.72);
+    margin-bottom: 8px;
 }
 
-.progress-info span {
-    color: #64748b;
-    font-size: 13px;
-}
-
-.progress-info strong {
-    color: #172033;
-    font-size: 13px;
+.score-value {
+    font-size: 16px;
+    font-weight: 800;
+    color: #34d399;
 }
 
 .progress-track {
     width: 100%;
-    height: 9px;
-    background: #e9eef5;
-    border-radius: 20px;
+    height: 8px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.1);
     overflow: hidden;
+    margin-bottom: 18px;
 }
 
 .progress-fill {
     height: 100%;
-    background: #f59e0b;
-    border-radius: 20px;
-    transition: width 0.4s ease;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #10d99f 0%, #06b6d4 100%);
+    transition: width 0.3s ease;
 }
-
-.completed-fill {
-    background: #16a34a;
-}
-
-.score-section {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 12px;
-    margin-top: auto;
-    margin-bottom: 12px;
-}
-
-.score-section > span:first-child {
-    color: #64748b;
-    font-size: 13px;
-}
-
-.score-value {
-    color: #15803d;
-    font-size: 25px;
-    font-weight: 700;
-}
-
-
-/* ==============================
-   Card Buttons
-================================ */
 
 .card-actions {
     display: flex;
+    align-items: center;
     gap: 10px;
-    margin-top: 20px;
-}
-
-.card-actions button {
-    min-height: 46px;
-    border: none;
-    border-radius: 9px;
-    padding: 11px 16px;
-    font-size: 14px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: background 0.2s ease, transform 0.2s ease;
-}
-
-.card-actions button:hover {
-    transform: translateY(-1px);
 }
 
 .continue-button,
 .view-report-button {
     flex: 1;
-    background: #2563eb;
-    color: #ffffff;
+    padding: 10px 18px;
+    border: none;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #10d99f 0%, #06b6d4 100%);
+    color: #021411;
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
 .continue-button:hover,
 .view-report-button:hover {
-    background: #1d4ed8;
+    transform: translateY(-1px);
+    box-shadow: 0 8px 22px rgba(16, 185, 129, 0.34);
 }
 
 .delete-button {
-    background: #fff1f2;
-    color: #dc2626;
+    padding: 10px 16px;
+    border-radius: 999px;
+    background: rgba(239, 68, 68, 0.12);
+    border: 1px solid rgba(239, 68, 68, 0.3);
+    color: #fca5a5;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s ease, color 0.2s ease;
 }
 
 .delete-button:hover {
-    background: #ffe4e6;
+    background: rgba(239, 68, 68, 0.25);
+    color: #ffffff;
 }
 
-
-/* ==============================
-   Empty State
-================================ */
-
-.empty-message {
-    background: #ffffff;
-    padding: 35px 20px;
-    border: 1px dashed #cbd5e1;
-    border-radius: 14px;
-    color: #64748b;
-    text-align: center;
-    grid-column: 1 / -1;
-}
-
-
-/* ==============================
-   Report Modal
-================================ */
+/* ============================================================================
+   Report Modal (dark emerald header + crisp structured report sections)
+   ============================================================================ */
 
 .report-modal {
     position: fixed;
     inset: 0;
-    z-index: 9999;
+    z-index: 1000;
+    background: rgba(2, 9, 8, 0.72);
+    backdrop-filter: blur(8px);
     display: flex;
-    justify-content: center;
     align-items: flex-start;
-    padding: 35px 15px;
-    background: rgba(15, 23, 42, 0.65);
-    backdrop-filter: blur(4px);
+    justify-content: center;
+    padding: 28px 18px;
     overflow-y: auto;
 }
 
 .report-container {
     width: 100%;
-    max-width: 850px;
-    background: #ffffff;
-    border-radius: 18px;
-    padding: 30px;
-    box-sizing: border-box;
-    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+    max-width: 900px;
+    background: #f6f8f8;
+    border-radius: 24px;
+    overflow: hidden;
+    box-shadow: 0 30px 70px rgba(0, 0, 0, 0.45);
+    margin: auto 0;
 }
 
 .report-header {
     display: flex;
-    justify-content: space-between;
     align-items: center;
-    gap: 15px;
-    margin-bottom: 25px;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 14px;
+    padding: 26px 32px;
+    background:
+        radial-gradient(ellipse 65% 85% at 85% 20%, rgba(16, 185, 129, 0.35), transparent 70%),
+        #020908;
+    color: #ffffff;
 }
 
 .report-header h2 {
-    color: #172033;
-    font-size: 25px;
-    margin: 0;
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+}
+
+.report-header p {
+    font-size: 13px;
+    color: rgba(255, 255, 255, 0.68);
+    margin-top: 2px;
+}
+
+.report-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.print-report-button,
+.close-report-button {
+    padding: 9px 18px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.print-report-button {
+    background: linear-gradient(90deg, #10d99f 0%, #06b6d4 100%);
+    color: #021411;
+    border: none;
 }
 
 .close-report-button {
-    background: #2563eb;
+    background: rgba(255, 255, 255, 0.1);
     color: #ffffff;
-    border: none;
-    border-radius: 9px;
-    padding: 12px 19px;
-    font-size: 14px;
-    font-weight: 600;
-    cursor: pointer;
+    border: 1px solid rgba(255, 255, 255, 0.24);
 }
 
+.print-report-button:hover,
 .close-report-button:hover {
-    background: #1d4ed8;
+    transform: translateY(-1px);
+}
+
+.report-body {
+    padding: 26px 28px 32px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
 }
 
 .report-score-card {
-    background: linear-gradient(135deg, #eff6ff, #f5f3ff);
-    border: 1px solid #e0e7ff;
-    border-radius: 15px;
-    padding: 23px;
-    margin-bottom: 22px;
-}
-
-.report-score-card span {
-    display: block;
-    color: #64748b;
-    font-size: 14px;
-    margin-bottom: 8px;
-}
-
-.report-score-card strong {
-    color: #2563eb;
-    font-size: 36px;
-    font-weight: 800;
-}
-
-.report-section {
-    background: #ffffff;
-    border: 1px solid #e8edf5;
-    border-radius: 14px;
-    padding: 21px;
-    margin-bottom: 18px;
-}
-
-.report-section h3 {
-    color: #172033;
-    font-size: 18px;
-    margin: 0 0 15px;
-}
-
-.report-section p {
-    color: #475569;
-    font-size: 14px;
-    line-height: 1.7;
-    margin: 0;
-}
-
-.report-list {
-    padding-left: 20px;
-    margin: 0;
-}
-
-.report-list li {
-    color: #475569;
-    font-size: 14px;
-    line-height: 1.7;
-    margin-bottom: 8px;
-}
-
-
-/* Skill Progress */
-
-.skill-item {
-    margin-bottom: 17px;
-}
-
-.skill-info {
+    background: #161817;
+    color: #ffffff;
+    border-radius: 18px;
+    padding: 22px 26px;
     display: flex;
+    align-items: center;
     justify-content: space-between;
-    gap: 12px;
-    margin-bottom: 8px;
+    flex-wrap: wrap;
+    gap: 16px;
 }
 
-.skill-info strong {
-    color: #334155;
-    font-size: 14px;
+.report-score-meta span {
+    display: block;
+    font-size: 11.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #5eead4;
+    font-weight: 700;
+    margin-bottom: 4px;
 }
 
-.skill-info span {
-    color: #2563eb;
+.report-score-meta strong {
+    font-size: 38px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+}
+
+.report-grade-pill {
+    padding: 7px 16px;
+    border-radius: 999px;
     font-size: 13px;
     font-weight: 700;
 }
 
-.skill-track {
-    height: 8px;
-    background: #edf1f7;
-    border-radius: 20px;
-    overflow: hidden;
-}
+.report-grade-pill.good { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; }
+.report-grade-pill.warn { background: rgba(251, 191, 36, 0.2); color: #fcd34d; }
+.report-grade-pill.low  { background: rgba(239, 68, 68, 0.2); color: #fca5a5; }
 
-.skill-fill {
-    height: 100%;
-    background: #2563eb;
-    border-radius: 20px;
-}
-
-
-/* Communication Metrics */
-
-.communication-metrics {
+.report-two-col {
     display: grid;
-    grid-template-columns: repeat(5, 1fr);
-    gap: 12px;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 18px;
 }
-
-.metric-card {
-    background: #f8fafc;
-    border: 1px solid #e8edf5;
-    border-radius: 12px;
-    padding: 14px 9px;
-    text-align: center;
-}
-
-.metric-card span {
-    display: block;
-    color: #64748b;
-    font-size: 12px;
-    margin-bottom: 9px;
-    text-transform: capitalize;
-}
-
-.metric-card strong {
-    color: #2563eb;
-    font-size: 20px;
-}
-
-
-/* Individual Evaluations */
-
-.communication-evaluation-card {
-    background: #f8fafc;
-    border: 1px solid #e8edf5;
-    border-radius: 13px;
-    padding: 18px;
-    margin-bottom: 14px;
-}
-
-.communication-evaluation-card h4 {
-    color: #172033;
-    font-size: 15px;
-    margin: 0 0 12px;
-}
-
-.communication-answer {
-    color: #475569;
-    font-size: 14px;
-    line-height: 1.7;
-    margin-bottom: 15px;
-}
-
-.communication-feedback {
-    background: #eff6ff;
-    border-left: 3px solid #2563eb;
-    border-radius: 6px;
-    padding: 12px;
-    color: #334155;
-    font-size: 13px;
-    line-height: 1.6;
-}
-
-
-/* ==============================
-   Responsive
-================================ */
-
-@media (max-width: 1000px) {
-    .history-stats {
-        grid-template-columns: repeat(2, 1fr);
-    }
-
-    .communication-metrics {
-        grid-template-columns: repeat(3, 1fr);
-    }
-}
-
-@media (max-width: 700px) {
-    #pending-interviews,
-    #completed-interviews {
-        grid-template-columns: 1fr;
-    }
-
-    .report-container {
-        padding: 22px 17px;
-    }
-
-    .report-header h2 {
-        font-size: 21px;
-    }
-}
-
-@media (max-width: 500px) {
-    .interview-history-page {
-        padding: 12px;
-    }
-
-    .history-stats {
-        gap: 12px;
-    }
-
-    .stat-card {
-        padding: 16px;
-    }
-
-    .stat-card h2 {
-        font-size: 23px;
-    }
-
-    .history-card {
-        padding: 18px;
-    }
-
-    .card-actions {
-        flex-direction: column;
-    }
-
-    .card-actions button {
-        width: 100%;
-    }
-
-    .communication-metrics {
-        grid-template-columns: repeat(2, 1fr);
-    }
-
-    .report-modal {
-        padding: 12px 8px;
-    }
-
-    .report-score-card strong {
-        font-size: 30px;
-    }
-}
-
-/* =================================
-   INTERVIEW REPORT MODAL
-================================= */
-
-.report-modal {
-    position: fixed;
-    inset: 0;
-    z-index: 9999;
-    display: flex;
-    justify-content: center;
-    align-items: flex-start;
-    padding: 35px 15px;
-    background: rgba(15, 23, 42, 0.72);
-    backdrop-filter: blur(5px);
-    overflow-y: auto;
-}
-
-.report-container {
-    width: 100%;
-    max-width: 850px;
-    margin: auto;
-    padding: 32px;
-    background: #ffffff;
-    color: #172033;
-    border-radius: 20px;
-    box-shadow: 0 25px 70px rgba(0, 0, 0, 0.2);
-}
-
-/* Header */
-
-.report-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 15px;
-    padding-bottom: 22px;
-    border-bottom: 1px solid #e8edf4;
-}
-
-.report-header h2 {
-    margin: 0;
-    font-size: 25px;
-    color: #172033;
-}
-
-.close-report-button {
-    border: none;
-    border-radius: 9px;
-    padding: 11px 20px;
-    background: #2563eb;
-    color: white;
-    font-size: 14px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: background 0.2s ease;
-}
-
-.close-report-button:hover {
-    background: #1d4ed8;
-}
-
-/* Overall Score */
-
-.report-score-card {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 15px;
-    margin: 24px 0;
-    padding: 24px;
-    background: linear-gradient(135deg, #eff6ff, #eef2ff);
-    border: 1px solid #dbeafe;
-    border-radius: 15px;
-}
-
-.report-score-card span {
-    color: #475569;
-    font-size: 15px;
-    font-weight: 600;
-}
-
-.report-score-card strong {
-    color: #2563eb;
-    font-size: 34px;
-    font-weight: 750;
-}
-
-/* Report Sections */
 
 .report-section {
-    margin-top: 22px;
-    padding: 22px;
     background: #ffffff;
-    border: 1px solid #e8edf4;
-    border-radius: 14px;
+    border: 1px solid #dce3e8;
+    border-radius: 16px;
+    padding: 20px 22px;
 }
 
 .report-section h3 {
-    margin: 0 0 16px;
-    color: #172033;
-    font-size: 18px;
+    font-size: 16px;
+    font-weight: 800;
+    color: #0f172a;
+    margin-bottom: 12px;
 }
 
 .report-section p {
-    color: #64748b;
-    font-size: 14px;
-    line-height: 1.8;
-    margin: 0;
+    color: #475569;
+    font-size: 14.5px;
+    line-height: 1.65;
 }
 
-/* Report Lists */
-
 .report-list {
-    padding-left: 20px;
-    margin: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
 }
 
 .report-list li {
-    color: #475569;
+    position: relative;
+    padding-left: 18px;
+    color: #334155;
     font-size: 14px;
-    line-height: 1.8;
-    margin-bottom: 8px;
+    line-height: 1.5;
 }
 
-.report-section > p:only-child {
-    margin: 0;
+.report-list li::before {
+    content: "•";
+    position: absolute;
+    left: 4px;
+    color: #0d9488;
+    font-weight: 800;
 }
 
-/* Skill Analysis */
+.report-section.weakness-section .report-list li::before {
+    color: #d97706;
+}
 
+/* Skill bars */
 .skill-item {
-    margin-bottom: 19px;
+    margin-bottom: 13px;
 }
 
 .skill-item:last-child {
@@ -769,124 +441,131 @@
 .skill-info {
     display: flex;
     justify-content: space-between;
-    align-items: center;
-    gap: 12px;
-    margin-bottom: 9px;
-}
-
-.skill-info strong {
-    color: #334155;
-    font-size: 14px;
+    font-size: 13.5px;
+    margin-bottom: 6px;
+    color: #0f172a;
 }
 
 .skill-info span {
-    color: #2563eb;
-    font-size: 14px;
+    color: #0d9488;
     font-weight: 700;
 }
 
 .skill-track {
     height: 9px;
-    background: #e9eef5;
-    border-radius: 20px;
+    border-radius: 999px;
+    background: #e2e8f0;
     overflow: hidden;
 }
 
 .skill-fill {
     height: 100%;
-    background: linear-gradient(90deg, #2563eb, #6858df);
-    border-radius: 20px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #10d99f 0%, #06b6d4 100%);
 }
 
-/* Communication Metrics */
-
+/* Communication metrics */
 .communication-metrics {
     display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: 12px;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 10px;
 }
 
 .metric-card {
-    padding: 17px 10px;
-    text-align: center;
-    background: #f8fafc;
-    border: 1px solid #e8edf4;
+    background: #f0fdfa;
+    border: 1px solid #99f6e4;
     border-radius: 12px;
+    padding: 12px 10px;
+    text-align: center;
 }
 
 .metric-card span {
     display: block;
-    margin-bottom: 9px;
-    color: #64748b;
-    font-size: 12px;
-    text-transform: capitalize;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: #0f766e;
+    margin-bottom: 4px;
 }
 
 .metric-card strong {
-    color: #2563eb;
-    font-size: 22px;
+    font-size: 19px;
+    font-weight: 800;
+    color: #0f172a;
 }
 
-/* Individual Communication Feedback */
-
 .communication-evaluation-card {
-    margin-top: 16px;
-    padding: 20px;
     background: #f8fafc;
-    border: 1px solid #e8edf4;
-    border-radius: 13px;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 16px 18px;
+    margin-bottom: 14px;
+}
+
+.communication-evaluation-card:last-child {
+    margin-bottom: 0;
 }
 
 .communication-evaluation-card h4 {
-    margin: 0 0 13px;
-    color: #334155;
-    font-size: 15px;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #0f172a;
+    margin-bottom: 8px;
 }
 
-.communication-answer,
-.communication-feedback {
-    margin-bottom: 18px;
-    padding: 15px;
+.communication-answer {
     background: #ffffff;
-    border: 1px solid #e8edf4;
-    border-radius: 10px;
+    border-left: 3px solid #0d9488;
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 13.5px;
+    color: #334155;
+    line-height: 1.55;
+    margin-bottom: 14px;
+}
+
+.communication-feedback {
     color: #475569;
-    font-size: 14px;
-    line-height: 1.8;
-    overflow-wrap: anywhere;
+    font-size: 13.5px;
+    line-height: 1.55;
 }
 
 /* Responsive */
-
-@media (max-width: 650px) {
-
-    .report-modal {
-        padding: 12px 8px;
-    }
-
-    .report-container {
-        padding: 18px;
-        border-radius: 14px;
-    }
-
-    .report-header h2 {
-        font-size: 20px;
-    }
-
-    .report-score-card {
-        padding: 18px;
-    }
-
-    .report-score-card strong {
-        font-size: 27px;
-    }
-
-    .report-section {
-        padding: 16px;
+@media (max-width: 900px) {
+    .history-card-grid,
+    .report-two-col {
+        grid-template-columns: 1fr;
     }
 
     .communication-metrics {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 560px) {
+    .card-details {
+        grid-template-columns: repeat(2, 1fr);
     }
 
+    .report-body {
+        padding: 18px;
+    }
+}
+
+/* Print Support */
+@media print {
+    body * {
+        visibility: hidden;
+    }
+    #interview-report-modal,
+    #interview-report-modal * {
+        visibility: visible;
+    }
+    #interview-report-modal {
+        position: static;
+        background: #ffffff;
+        padding: 0;
+    }
+    .report-header-actions {
+        display: none;
+    }
 }

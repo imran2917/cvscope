@@ -1,511 +1,407 @@
-
 <!DOCTYPE html>
 <html lang="en">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="CVScope helps you analyze your resume, identify skill gaps, and prepare for job interviews with AI.">
-    <link rel="stylesheet" href="css/responsive.css">
-    <link rel="stylesheet" href="css/style.css">
-    <link rel="stylesheet" href="css/responsive.css">
-        <link rel="icon" href="./images/favicon.ico" type="image/x-icon">
-    <title>CVScope - Your Career Preparation Platform</title>
+    <meta name="description" content="CVScope — Practice real AI mock interviews tailored to your CV and target job with live voice mode, detailed scoring, and actionable feedback.">
+    <title>CVScope — AI Mock Interview Practice</title>
+    <link rel="stylesheet" href="css/landing.css">
+    <link rel="icon" href="./images/favicon.ico" type="image/x-icon">
 </head>
 
-<body>
+<body class="landing-page">
 
-    <!-- ================================= -->
-    <!-- HEADER -->
-    <!-- ================================= -->
+    <!-- FLOATING NAVBAR -->
+    <header class="lp-nav" id="landing-nav">
+        <div class="lp-nav-inner">
+            <a href="index.html" class="lp-brand">CV<span>Scope</span></a>
 
-    <header>
-        <nav>
-
-            <div>
-                <a href="index.html">CVScope</a>
-            </div>
-
-            <div>
+            <nav class="lp-nav-links" aria-label="Main navigation">
                 <a href="#home">Home</a>
-                <a href="#features">Features</a>
-                <a href="#how-it-works">How It Works</a>
-                <a href="#about">About</a>
-            </div>
+                <a href="#how-it-works">AI Interview Practice</a>
+                <a href="#domains" class="highlight">Domains</a>
+                <a href="#interview-types">Interview Types</a>
+            </nav>
 
-            <div>
-                <a href="html/login.html">Login</a>
-                <a href="html/signup.html">Get Started</a>
-            </div>
-
-        </nav>
+            <a href="html/login.html" class="lp-signin-btn">Sign-in</a>
+        </div>
     </header>
-
 
     <main>
 
-        <!-- ================================= -->
-        <!-- PAGE 1: INTRODUCTION -->
-        <!-- ================================= -->
+        <!-- DARK EMERALD HERO -->
+        <section class="lp-hero" id="home">
+            <div class="lp-hero-inner">
+                <div class="lp-trust-pill">
+                    <span class="lp-avatars" aria-hidden="true">
+                        <span class="lp-avatar">A</span>
+                        <span class="lp-avatar">M</span>
+                        <span class="lp-avatar">S</span>
+                    </span>
+                    <span class="lp-stars" aria-hidden="true">★★★★★</span>
+                    <span>CV-Aware • Live AI Voice Interviews</span>
+                </div>
 
-        <!-- HERO SECTION -->
+                <div class="lp-headline-wrap">
+                    <h1>AI Mock Interview Practice</h1>
+                    <span class="lp-try-badge">Try Free</span>
+                </div>
 
-        <section id="home">
-
-            <div>
-
-                <p>Your Career. Your Preparation. Your Success.</p>
-
-                <h1>
-                    Prepare Smarter.
-                    Interview Better.
-                    Get Hired.
-                </h1>
-
-                <p>
-                    CVScope is your AI-powered career preparation platform.
-                    Analyze your resume, discover skill gaps, prepare for
-                    interviews, and move closer to your dream job.
+                <p class="lp-hero-subtitle">
+                    Practice Real AI Mock Interviews tailored to your resume and target job, get personalized technical
+                    &amp; communication feedback, and improve with actionable reports.
                 </p>
 
-                <div>
-                    <a href="html/signup.html">Start Your Journey</a>
-                    <a href="#features">Explore Features</a>
+                <div class="lp-hero-actions">
+                    <a href="html/signup.html" class="lp-btn-primary">Start Practicing Free →</a>
+                    <a href="html/login.html" class="lp-btn-secondary">Open Dashboard →</a>
                 </div>
-
-                <div>
-                    <p>AI-Powered Resume Analysis</p>
-                    <p>Personalized Job Preparation</p>
-                    <p>Smart Interview Practice</p>
-                </div>
-
             </div>
-
-            <!-- Platform Preview -->
-
-            <div>
-
-                <h2>Your Career Dashboard</h2>
-
-                <p>Track your job preparation progress.</p>
-
-                <div>
-                    <h3>Target Job</h3>
-                    <p>Python Backend Developer</p>
-                </div>
-
-                <div>
-                    <h3>Resume Match</h3>
-                    <p>85% Match</p>
-                </div>
-
-                <div>
-                    <h3>Skills Analysis</h3>
-                    <p>Python, FastAPI, PostgreSQL</p>
-                </div>
-
-                <div>
-                    <h3>Interview Readiness</h3>
-                    <p>78% Prepared</p>
-                </div>
-
-            </div>
-
         </section>
 
+        <!-- OVERLAPPING 3-STEP INTERACTIVE CARD -->
+        <section class="lp-steps-section" id="how-it-works">
+            <div class="lp-steps-card">
 
-        <!-- KEY HIGHLIGHTS -->
+                <div class="lp-stepper">
+                    <div class="lp-stepper-track" role="tablist" aria-label="Interview setup steps">
+                        <button type="button" class="lp-step-tab active" role="tab" aria-selected="true" data-step="1">Step 1</button>
+                        <button type="button" class="lp-step-tab" role="tab" aria-selected="false" data-step="2">Step 2</button>
+                        <button type="button" class="lp-step-tab" role="tab" aria-selected="false" data-step="3">Step 3</button>
+                    </div>
+                </div>
 
-        <section id="highlights">
+                <!-- Step 1 -->
+                <div class="lp-steps-grid lp-step-content" data-step-panel="1">
+                    <div class="lp-steps-left">
+                        <h2>Ace Your Next Interview in 3 Steps</h2>
+                        <h3>Configure Your Interview -</h3>
+                        <ul class="lp-checklist">
+                            <li>
+                                <span class="lp-check-icon" aria-hidden="true">✓</span>
+                                <span>Choose Target Role &amp; Seniority</span>
+                            </li>
+                            <li>
+                                <span class="lp-check-icon" aria-hidden="true">✓</span>
+                                <span>Upload Your PDF CV &amp; Skills</span>
+                            </li>
+                            <li>
+                                <span class="lp-check-icon" aria-hidden="true">✓</span>
+                                <span>Intro + Technical &amp; Behavioral Rounds</span>
+                            </li>
+                            <li>
+                                <span class="lp-check-icon" aria-hidden="true">✓</span>
+                                <span>Set Experience Level &amp; Question Count</span>
+                            </li>
+                        </ul>
+                        <a href="html/signup.html" class="lp-btn-primary">Configure Free Interview →</a>
+                    </div>
 
-            <h2>Everything You Need to Prepare for Your Next Job</h2>
+                    <div class="lp-preview-panel">
+                        <div class="lp-preview-header">
+                            <h4>Configure Interview</h4>
+                            <p>Customize your mock interview by CV and target role</p>
+                        </div>
+                        <div class="lp-mini-cards">
+                            <div class="lp-mini-card">
+                                <span class="lp-mini-icon" aria-hidden="true">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8"/></svg>
+                                </span>
+                                <strong>Resume Based</strong>
+                                <span>Tailored to your CV</span>
+                            </div>
+                            <div class="lp-mini-card">
+                                <span class="lp-mini-icon" aria-hidden="true">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                                </span>
+                                <strong>Job Description</strong>
+                                <span>Matched to your role</span>
+                            </div>
+                            <div class="lp-mini-card">
+                                <span class="lp-mini-icon" aria-hidden="true">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
+                                </span>
+                                <strong>Voice Mode</strong>
+                                <span>Live STT &amp; AI voice</span>
+                            </div>
+                        </div>
+                        <div class="lp-chip-row">
+                            <span class="lp-chip">Intro &amp; Communication Round</span>
+                            <span class="lp-chip">Technical Round</span>
+                            <span class="lp-chip">Smart Follow-Up Probes</span>
+                        </div>
+                    </div>
+                </div>
 
-            <div>
+                <!-- Step 2 -->
+                <div class="lp-steps-grid lp-step-content" data-step-panel="2" hidden>
+                    <div class="lp-steps-left">
+                        <h2>Ace Your Next Interview in 3 Steps</h2>
+                        <h3>Speak Naturally With AI -</h3>
+                        <ul class="lp-checklist">
+                            <li>
+                                <span class="lp-check-icon" aria-hidden="true">✓</span>
+                                <span>AI speaks questions in real time</span>
+                            </li>
+                            <li>
+                                <span class="lp-check-icon" aria-hidden="true">✓</span>
+                                <span>Auto-mic starts as soon as AI stops</span>
+                            </li>
+                            <li>
+                                <span class="lp-check-icon" aria-hidden="true">✓</span>
+                                <span>Pause &amp; resume anytime via checkpoints</span>
+                            </li>
+                            <li>
+                                <span class="lp-check-icon" aria-hidden="true">✓</span>
+                                <span>Adaptive follow-ups for weaker answers</span>
+                            </li>
+                        </ul>
+                        <a href="html/signup.html" class="lp-btn-primary">Try Live Voice Mode →</a>
+                    </div>
 
-                <article>
-                    <h3>Resume Insights</h3>
-                    <p>Understand how well your resume matches your target job.</p>
-                </article>
+                    <div class="lp-preview-panel">
+                        <div class="lp-preview-header">
+                            <h4>Live AI Interview</h4>
+                            <p>Real-time voice conversation with Whisper &amp; Kokoro</p>
+                        </div>
+                        <div class="lp-mock-chat">
+                            <div class="lp-bubble-ai">Can you explain how you scaled your FastAPI backend and handled database bottlenecks?</div>
+                            <div class="lp-bubble-user">We added connection pooling, optimized N+1 queries into single subqueries, and kept handlers stateless.</div>
+                            <div class="lp-mock-mic">
+                                <span class="lp-mock-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+                                <span>Listening to your answer...</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
 
-                <article>
-                    <h3>Skill Gap Detection</h3>
-                    <p>Discover the skills you need to improve for your desired role.</p>
-                </article>
+                <!-- Step 3 -->
+                <div class="lp-steps-grid lp-step-content" data-step-panel="3" hidden>
+                    <div class="lp-steps-left">
+                        <h2>Ace Your Next Interview in 3 Steps</h2>
+                        <h3>Review Your Detailed Report -</h3>
+                        <ul class="lp-checklist">
+                            <li>
+                                <span class="lp-check-icon" aria-hidden="true">✓</span>
+                                <span>Overall technical score &amp; summary</span>
+                            </li>
+                            <li>
+                                <span class="lp-check-icon" aria-hidden="true">✓</span>
+                                <span>Skill-by-skill score breakdown</span>
+                            </li>
+                            <li>
+                                <span class="lp-check-icon" aria-hidden="true">✓</span>
+                                <span>Communication clarity, fluency &amp; structure</span>
+                            </li>
+                            <li>
+                                <span class="lp-check-icon" aria-hidden="true">✓</span>
+                                <span>Full interview history &amp; tracking</span>
+                            </li>
+                        </ul>
+                        <a href="html/signup.html" class="lp-btn-primary">Get Your First Report →</a>
+                    </div>
 
-                <article>
-                    <h3>AI Interview Practice</h3>
-                    <p>Practice job-related interview questions and improve your confidence.</p>
-                </article>
+                    <div class="lp-preview-panel">
+                        <div class="lp-preview-header">
+                            <h4>Performance Report</h4>
+                            <p>Evidence-based technical &amp; communication breakdown</p>
+                        </div>
+                        <div class="lp-report-bars">
+                            <div class="lp-report-bar-item">
+                                <span><strong>Python &amp; FastAPI</strong><strong>86%</strong></span>
+                                <div class="lp-report-track"><div class="lp-report-fill" style="width: 86%"></div></div>
+                            </div>
+                            <div class="lp-report-bar-item">
+                                <span><strong>System Design &amp; SQL</strong><strong>78%</strong></span>
+                                <div class="lp-report-track"><div class="lp-report-fill" style="width: 78%"></div></div>
+                            </div>
+                            <div class="lp-report-bar-item">
+                                <span><strong>Communication Clarity</strong><strong>84%</strong></span>
+                                <div class="lp-report-track"><div class="lp-report-fill" style="width: 84%"></div></div>
+                            </div>
+                            <div class="lp-report-bar-item">
+                                <span><strong>Problem Solving</strong><strong>81%</strong></span>
+                                <div class="lp-report-track"><div class="lp-report-fill" style="width: 81%"></div></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
 
             </div>
-
         </section>
 
+        <!-- PRACTICE INTERVIEWS BY DOMAIN -->
+        <section class="lp-box-section" id="domains">
+            <div class="lp-box-container">
+                <h2>Practice Interviews by <span>Domain</span></h2>
 
-        <!-- ================================= -->
-        <!-- PAGE 2: FEATURES AND WORKFLOW -->
-        <!-- ================================= -->
+                <div class="lp-domain-grid">
+                    <a href="html/signup.html" class="lp-pill-card">
+                        <span class="lp-pill-icon" aria-hidden="true">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/><line x1="14" y1="4" x2="10" y2="20"/></svg>
+                        </span>
+                        <span class="lp-pill-text">
+                            <strong>Software Engineering</strong>
+                            <span>DSA, coding &amp; problem solving</span>
+                        </span>
+                    </a>
 
-        <!-- FEATURES SECTION -->
+                    <a href="html/signup.html" class="lp-pill-card">
+                        <span class="lp-pill-icon" aria-hidden="true">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="9" y="2" width="6" height="6" rx="1"/><rect x="2" y="16" width="6" height="6" rx="1"/><rect x="16" y="16" width="6" height="6" rx="1"/><path d="M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3M12 8v4"/></svg>
+                        </span>
+                        <span class="lp-pill-text">
+                            <strong>System Design</strong>
+                            <span>Scalable systems &amp; architecture</span>
+                        </span>
+                    </a>
 
-        <section id="features">
+                    <a href="html/signup.html" class="lp-pill-card">
+                        <span class="lp-pill-icon" aria-hidden="true">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 3v18h18"/><path d="M7 16v-4M12 16V8M17 16v-6"/></svg>
+                        </span>
+                        <span class="lp-pill-text">
+                            <strong>Data Analytics</strong>
+                            <span>SQL, metrics &amp; dashboards</span>
+                        </span>
+                    </a>
 
-            <div>
-                <p>POWERFUL FEATURES</p>
+                    <a href="html/signup.html" class="lp-pill-card">
+                        <span class="lp-pill-icon" aria-hidden="true">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-4.96.44 2.5 2.5 0 0 1-2.96-3.08 3 3 0 0 1-.34-5.58 2.5 2.5 0 0 1 1.32-4.24 2.5 2.5 0 0 1 4.44-2Z"/><path d="M14.5 2A2.5 2.5 0 0 0 12 4.5v15a2.5 2.5 0 0 0 4.96.44 2.5 2.5 0 0 0 2.96-3.08 3 3 0 0 0 .34-5.58 2.5 2.5 0 0 0-1.32-4.24 2.5 2.5 0 0 0-4.44-2Z"/></svg>
+                        </span>
+                        <span class="lp-pill-text">
+                            <strong>Data Science &amp; ML</strong>
+                            <span>Stats, ML models &amp; case studies</span>
+                        </span>
+                    </a>
 
-                <h2>Your Complete Job Preparation Toolkit</h2>
+                    <a href="html/signup.html" class="lp-pill-card">
+                        <span class="lp-pill-icon" aria-hidden="true">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+                        </span>
+                        <span class="lp-pill-text">
+                            <strong>Product Management</strong>
+                            <span>Product sense &amp; strategy</span>
+                        </span>
+                    </a>
 
-                <p>
-                    CVScope brings your resume analysis, job requirements,
-                    skill development, and interview preparation together
-                    in one platform.
-                </p>
+                    <a href="html/signup.html" class="lp-pill-card">
+                        <span class="lp-pill-icon" aria-hidden="true">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>
+                        </span>
+                        <span class="lp-pill-text">
+                            <strong>Cloud &amp; DevOps</strong>
+                            <span>AWS, CI/CD &amp; infrastructure</span>
+                        </span>
+                    </a>
+
+                    <a href="html/signup.html" class="lp-pill-card">
+                        <span class="lp-pill-icon" aria-hidden="true">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+                        </span>
+                        <span class="lp-pill-text">
+                            <strong>FullStack Development</strong>
+                            <span>Frontend, APIs &amp; deployment</span>
+                        </span>
+                    </a>
+
+                    <a href="html/signup.html" class="lp-pill-card">
+                        <span class="lp-pill-icon" aria-hidden="true">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+                        </span>
+                        <span class="lp-pill-text">
+                            <strong>Data Engineering</strong>
+                            <span>ETL, Spark &amp; pipeline design</span>
+                        </span>
+                    </a>
+
+                    <a href="html/signup.html" class="lp-pill-card">
+                        <span class="lp-pill-icon" aria-hidden="true">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+                        </span>
+                        <span class="lp-pill-text">
+                            <strong>QA &amp; Test Engineering</strong>
+                            <span>Automation &amp; test strategy</span>
+                        </span>
+                    </a>
+                </div>
             </div>
-
-
-            <div>
-
-                <article>
-                    <h3>AI Resume Analysis</h3>
-
-                    <p>
-                        Upload your resume and get insights into its strengths,
-                        weaknesses, and relevance to your target job.
-                    </p>
-                </article>
-
-
-                <article>
-                    <h3>Target Job Selection</h3>
-
-                    <p>
-                        Choose your desired job role and understand the
-                        qualifications and skills employers expect.
-                    </p>
-                </article>
-
-
-                <article>
-                    <h3>Skill Gap Analysis</h3>
-
-                    <p>
-                        Compare your existing skills with job requirements
-                        and identify areas where improvement is needed.
-                    </p>
-                </article>
-
-
-                <article>
-                    <h3>Personalized Preparation</h3>
-
-                    <p>
-                        Get preparation recommendations based on your
-                        resume and selected target job.
-                    </p>
-                </article>
-
-
-                <article>
-                    <h3>AI Interview Preparation</h3>
-
-                    <p>
-                        Practice relevant interview questions based on
-                        your selected job role and skills.
-                    </p>
-                </article>
-
-
-                <article>
-                    <h3>Progress Tracking</h3>
-
-                    <p>
-                        Monitor your preparation progress and understand
-                        how your interview readiness improves over time.
-                    </p>
-                </article>
-
-            </div>
-
         </section>
 
+        <!-- PRACTICE BY INTERVIEW TYPE -->
+        <section class="lp-box-section" id="interview-types">
+            <div class="lp-box-container">
+                <h2>Practice by Interview <span>Type</span></h2>
 
-        <!-- HOW IT WORKS -->
+                <div class="lp-domain-grid">
+                    <a href="html/signup.html" class="lp-pill-card">
+                        <span class="lp-pill-icon solid" aria-hidden="true">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="7" r="4"/><path d="M5.5 21a6.5 6.5 0 0 1 13 0"/></svg>
+                        </span>
+                        <span class="lp-pill-text">
+                            <strong>Managerial Interview</strong>
+                            <span>Leadership &amp; stakeholder skills</span>
+                        </span>
+                    </a>
 
-        <section id="how-it-works">
+                    <a href="html/signup.html" class="lp-pill-card">
+                        <span class="lp-pill-icon solid" aria-hidden="true">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                        </span>
+                        <span class="lp-pill-text">
+                            <strong>HR Interview</strong>
+                            <span>Behavioral, communication &amp; fit</span>
+                        </span>
+                    </a>
 
-            <div>
-
-                <p>SIMPLE PROCESS</p>
-
-                <h2>Your Journey to Career Readiness</h2>
-
-                <p>
-                    Follow a structured preparation process to understand
-                    your current position and improve your job readiness.
-                </p>
-
+                    <a href="html/signup.html" class="lp-pill-card">
+                        <span class="lp-pill-icon solid" aria-hidden="true">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+                        </span>
+                        <span class="lp-pill-text">
+                            <strong>Technical Interview</strong>
+                            <span>Technical depth &amp; problem solving</span>
+                        </span>
+                    </a>
+                </div>
             </div>
-
-
-            <div>
-
-                <article>
-                    <h3>01. Create Your Account</h3>
-
-                    <p>
-                        Sign up for CVScope and create your personal
-                        career preparation profile.
-                    </p>
-                </article>
-
-
-                <article>
-                    <h3>02. Upload Your Resume</h3>
-
-                    <p>
-                        Provide your resume so the platform can analyze
-                        your qualifications, experience, and skills.
-                    </p>
-                </article>
-
-
-                <article>
-                    <h3>03. Select Your Target Job</h3>
-
-                    <p>
-                        Choose the job role you want to pursue and
-                        explore its required skills.
-                    </p>
-                </article>
-
-
-                <article>
-                    <h3>04. Analyze Your Skill Gaps</h3>
-
-                    <p>
-                        Understand the difference between your current
-                        skills and the requirements of your target job.
-                    </p>
-                </article>
-
-
-                <article>
-                    <h3>05. Practice Interviews</h3>
-
-                    <p>
-                        Use AI-powered interview preparation to practice
-                        relevant questions and improve your answers.
-                    </p>
-                </article>
-
-
-                <article>
-                    <h3>06. Track Your Progress</h3>
-
-                    <p>
-                        Review your preparation progress and continue
-                        improving your career readiness.
-                    </p>
-                </article>
-
-            </div>
-
-        </section>
-
-
-        <!-- ================================= -->
-        <!-- PAGE 3: VALUE AND CONVERSION -->
-        <!-- ================================= -->
-
-        <!-- ABOUT SECTION -->
-
-        <section id="about">
-
-            <div>
-
-                <p>WHY CVScope?</p>
-
-                <h2>Prepare With Direction, Not Guesswork</h2>
-
-                <p>
-                    Job preparation can be confusing when you do not know
-                    what employers expect or which skills you need.
-                    CVScope helps you turn that confusion into a
-                    structured preparation journey.
-                </p>
-
-            </div>
-
-
-            <div>
-
-                <article>
-                    <h3>Personalized Guidance</h3>
-
-                    <p>
-                        Focus on preparation recommendations related
-                        to your own resume and target job.
-                    </p>
-                </article>
-
-
-                <article>
-                    <h3>One Connected Platform</h3>
-
-                    <p>
-                        Bring resume analysis, skill assessment,
-                        and interview preparation into one workflow.
-                    </p>
-                </article>
-
-
-                <article>
-                    <h3>Clear Preparation Goals</h3>
-
-                    <p>
-                        Identify what you already know and what
-                        you should improve next.
-                    </p>
-                </article>
-
-            </div>
-
-        </section>
-
-
-        <!-- FAQ SECTION -->
-
-        <section id="faq">
-
-            <div>
-
-                <p>COMMON QUESTIONS</p>
-
-                <h2>Frequently Asked Questions</h2>
-
-            </div>
-
-
-            <div>
-
-                <details>
-                    <summary>What is CVScope?</summary>
-
-                    <p>
-                        CVScope is an AI-powered career preparation
-                        platform that helps users analyze resumes,
-                        identify skill gaps, and prepare for interviews.
-                    </p>
-                </details>
-
-
-                <details>
-                    <summary>How does resume analysis work?</summary>
-
-                    <p>
-                        Users upload their resumes and select a target
-                        job. CVScope analyzes relevant resume information
-                        to provide useful preparation insights.
-                    </p>
-                </details>
-
-
-                <details>
-                    <summary>Can CVScope help me prepare for interviews?</summary>
-
-                    <p>
-                        Yes. CVScope provides job-related interview
-                        practice to help users prepare for their
-                        selected career role.
-                    </p>
-                </details>
-
-
-                <details>
-                    <summary>Can I track my preparation progress?</summary>
-
-                    <p>
-                        Yes. You can monitor your preparation progress
-                        through your personal dashboard.
-                    </p>
-                </details>
-
-            </div>
-
-        </section>
-
-
-        <!-- FINAL CALL TO ACTION -->
-
-        <section id="get-started">
-
-            <div>
-
-                <p>YOUR NEXT OPPORTUNITY STARTS HERE</p>
-
-                <h2>Ready to Take the Next Step in Your Career?</h2>
-
-                <p>
-                    Stop guessing what to prepare.
-                    Start understanding what your dream job requires.
-                    Build your career preparation journey with CVScope.
-                </p>
-
-                <a href="html/signup.html">Get Started for Free</a>
-
-            </div>
-
         </section>
 
     </main>
 
-
-    <!-- ================================= -->
     <!-- FOOTER -->
-    <!-- ================================= -->
-
-    <footer>
-
-        <div>
-
-            <div>
-                <h2>CVScope</h2>
-
-                <p>
-                    Your AI-powered companion for smarter
-                    career and interview preparation.
-                </p>
+    <footer class="lp-footer">
+        <div class="lp-footer-inner">
+            <div class="lp-footer-brand">
+                <a href="index.html" class="lp-brand">CV<span>Scope</span></a>
+                <p>Practice realistic AI mock interviews built around your CV, skills, and target roles.</p>
             </div>
 
-
-            <div>
-                <h3>Explore</h3>
-
-                <a href="#home">Home</a>
-                <a href="#features">Features</a>
-                <a href="#how-it-works">How It Works</a>
-                <a href="#about">About</a>
+            <div class="lp-footer-links">
+                <div>
+                    <h4>Platform</h4>
+                    <a href="#how-it-works">How It Works</a>
+                    <a href="#domains">Domains</a>
+                    <a href="#interview-types">Interview Types</a>
+                </div>
+                <div>
+                    <h4>Account</h4>
+                    <a href="html/login.html">Sign-in</a>
+                    <a href="html/signup.html">Create Account</a>
+                    <a href="html/dashboard.html">Dashboard</a>
+                </div>
             </div>
-
-
-            <div>
-                <h3>Account</h3>
-
-                <a href="html/login.html">Login</a>
-                <a href="html/signup.html">Sign Up</a>
-            </div>
-
-
         </div>
 
-        <hr>
-
-        <p>
-            &copy; 2026 CVScope. All rights reserved.
-        </p>
-
+        <div class="lp-footer-bottom">
+            <span>&copy; 2026 CVScope. All rights reserved.</span>
+            <span>Built with FastAPI, LangGraph, Whisper &amp; Kokoro.</span>
+        </div>
     </footer>
-<script src="js/api.js"></script>
-<script src="js/auth.js"></script>
+
+    <script src="js/landing.js"></script>
 </body>
+
 </html>

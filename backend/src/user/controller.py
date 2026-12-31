@@ -1,7 +1,8 @@
 from datetime import datetime, timedelta, timezone
+from typing import Optional
 
 import jwt
-from fastapi import Depends, HTTPException, Request, status
+from fastapi import BackgroundTasks, Depends, HTTPException, Request, status
 from pwdlib import PasswordHash
 from sqlalchemy import or_
 from sqlalchemy.orm import Session
@@ -9,6 +10,7 @@ from sqlalchemy.orm import Session
 from src.user.dtos import LoginSchema, UserSchema
 from src.user.models import UserModel
 from src.utils.db import get_db
+from src.utils.email import send_welcome_email
 from src.utils.settings import settings
 
 password_hasher = PasswordHash.recommended()
@@ -22,9 +24,17 @@ def verify_password(plain_password: str, hashed_password: str) -> bool:
     return password_hasher.verify(plain_password, hashed_password)
 
 
-def register(body: UserSchema, db: Session) -> UserModel:
+def register(
+    body: UserSchema,
+    db: Session,
+    background_tasks: Optional[BackgroundTasks] = None,
+) -> UserModel:
+    username = body.username.strip()
+    email = body.email.strip()
+    name = body.name.strip()
+
     existing_user = db.query(UserModel).filter(
-        or_(UserModel.username == body.username, UserModel.email == body.email)
+        or_(UserModel.username == username, UserModel.email == email)
     ).first()
     if existing_user:
         raise HTTPException(
@@ -33,14 +43,18 @@ def register(body: UserSchema, db: Session) -> UserModel:
         )
 
     new_user = UserModel(
-        name=body.name.strip(),
-        email=body.email.strip(),
-        username=body.username.strip(),
+        name=name,
+        email=email,
+        username=username,
         hash_password=get_password_hash(body.password),
     )
     db.add(new_user)
     db.commit()
     db.refresh(new_user)
+
+    if background_tasks is not None:
+        background_tasks.add_task(send_welcome_email, new_user.email, new_user.name, new_user.username)
+
     return new_user
 
 

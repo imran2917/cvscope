@@ -185,9 +185,17 @@ SECRET_KEY=replace-with-a-strong-random-secret
 ALGORITHM=HS256
 EXP_TIME=60
 GROQ_API_KEY=your-groq-api-key
+
+# Optional: welcome email on signup (Gmail App Password or any SMTP server)
+SMTP_HOST=smtp.gmail.com
+SMTP_PORT=587
+SMTP_USERNAME=your-email@gmail.com
+SMTP_PASSWORD=your-app-password
+SMTP_FROM_EMAIL=your-email@gmail.com
+SMTP_USE_TLS=true
 ```
 
-> Note: `EXP_TIME` is in minutes. If you use `postgresql://...` with `psycopg`, make sure the driver matches what SQLAlchemy and `psycopg_pool` expect in your environment.
+> Note: `EXP_TIME` is in minutes. If you leave the `SMTP_*` values blank, signup still works normally and simply skips sending the welcome email. If you use `postgresql://...` with `psycopg`, make sure the driver matches what SQLAlchemy and `psycopg_pool` expect in your environment.
 
 ### 4. Run database migrations (optional if creating fresh)
 ```bash

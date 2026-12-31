@@ -1,4 +1,4 @@
-/* Voice I/O module for CVScope AI Interview (TTS playback, visualizer, auto-VAD, retry & countdown) */
+/* Voice I/O module for CVScope AI Interview (TTS playback, adaptive mic VAD, retry & 5s countdown) */
 
 let audioQueue = Promise.resolve();
 
@@ -8,6 +8,7 @@ let audioChunks = [];
 
 let voiceAudioContext = null;
 let voiceAnalyser = null;
+let analyserBuffer = null;
 
 let visualizerAnimationId = null;
 let speechMonitorAnimationId = null;
@@ -21,13 +22,26 @@ let isCountdownActive = false;
 
 let speechDetected = false;
 let silenceStartTime = null;
-let recordingStartTime = 0;
+let speechCandidateStartTime = null;
 let noSpeechRetryCount = 0;
 
-const SILENCE_DURATION_MS = 6000;
+let isCalibrating = false;
+let calibrationStartTime = 0;
+let calibrationEndTime = 0;
+let calibrationSamples = [];
+let noSpeechTimerStart = 0;
+let activeSpeechThreshold = 0.018;
+
+const SILENCE_DURATION_MS = 5000;
 const NO_SPEECH_TIMEOUT_MS = 4000;
 const INACTIVITY_COUNTDOWN_SECONDS = 5;
-const SPEECH_THRESHOLD = 0.025;
+
+const BASE_SPEECH_THRESHOLD = 0.018;
+const NOISE_FLOOR_MULTIPLIER = 2.2;
+const MAX_SPEECH_THRESHOLD = 0.08;
+const CALIBRATION_SKIP_MS = 100;
+const CALIBRATION_MS = 350;
+const SPEECH_CONFIRM_MS = 100;
 
 // ---------------------------------------------------------------------------
 // UI Helpers
@@ -159,16 +173,25 @@ async function playSpeechEvent(event, onText) {
 // ---------------------------------------------------------------------------
 
 function getMicrophoneVolume() {
-    if (!voiceAnalyser) return 0;
-    const data = new Uint8Array(voiceAnalyser.fftSize);
-    voiceAnalyser.getByteTimeDomainData(data);
+    if (!voiceAnalyser || !analyserBuffer) return 0;
+    if (voiceAudioContext?.state === "suspended") {
+        voiceAudioContext.resume().catch(() => {});
+    }
+
+    voiceAnalyser.getByteTimeDomainData(analyserBuffer);
 
     let sum = 0;
-    for (const value of data) {
+    for (const value of analyserBuffer) {
         const normalized = (value - 128) / 128;
         sum += normalized * normalized;
     }
-    return Math.sqrt(sum / data.length);
+    return Math.sqrt(sum / analyserBuffer.length);
+}
+
+function getMedian(values) {
+    if (!values.length) return 0;
+    const sorted = [...values].sort((a, b) => a - b);
+    return sorted[Math.floor(sorted.length / 2)];
 }
 
 async function startVoiceVisualizer(stream) {
@@ -176,10 +199,11 @@ async function startVoiceVisualizer(stream) {
     const waveform = document.querySelectorAll("#voice-waveform span");
 
     voiceAudioContext = new AudioContext();
-    await voiceAudioContext.resume();
+    await voiceAudioContext.resume().catch(() => {});
 
     voiceAnalyser = voiceAudioContext.createAnalyser();
     voiceAnalyser.fftSize = 2048;
+    analyserBuffer = new Uint8Array(voiceAnalyser.fftSize);
     voiceAudioContext.createMediaStreamSource(stream).connect(voiceAnalyser);
 
     visualizer?.classList.add("recording");
@@ -189,7 +213,7 @@ async function startVoiceVisualizer(stream) {
         const volume = getMicrophoneVolume();
         waveform.forEach((bar, index) => {
             const variation = Math.abs(Math.sin(Date.now() / 150 + index));
-            bar.style.height = `${Math.max(5, Math.min(40, volume * 180 * variation))}px`;
+            bar.style.height = `${Math.max(6, Math.min(40, volume * 260 * variation))}px`;
         });
         visualizerAnimationId = requestAnimationFrame(animate);
     }
@@ -207,6 +231,7 @@ function stopVoiceVisualizer() {
         voiceAudioContext = null;
     }
     voiceAnalyser = null;
+    analyserBuffer = null;
 
     document.getElementById("live-voice-visualizer")?.classList.remove("recording");
     document.querySelectorAll("#voice-waveform span").forEach((bar) => {
@@ -220,7 +245,7 @@ function getSupportedAudioMimeType() {
 }
 
 // ---------------------------------------------------------------------------
-// Recording Lifecycle & Auto-VAD
+// Adaptive Voice Activity Detection & Recording Lifecycle
 // ---------------------------------------------------------------------------
 
 function monitorSpeechActivity() {
@@ -229,24 +254,61 @@ function monitorSpeechActivity() {
     const now = Date.now();
     const volume = getMicrophoneVolume();
 
-    if (volume >= SPEECH_THRESHOLD) {
-        speechDetected = true;
+    // Wait briefly so speaker tail / mic click doesn't trigger or skew the noise floor.
+    if (isCalibrating) {
+        if (now - calibrationStartTime >= CALIBRATION_SKIP_MS) {
+            calibrationSamples.push(volume);
+        }
+
+        if (now >= calibrationEndTime) {
+            const noiseFloor = getMedian(calibrationSamples);
+            activeSpeechThreshold = Math.min(
+                MAX_SPEECH_THRESHOLD,
+                Math.max(BASE_SPEECH_THRESHOLD, noiseFloor * NOISE_FLOOR_MULTIPLIER),
+            );
+            isCalibrating = false;
+            calibrationSamples = [];
+            noSpeechTimerStart = now;
+            console.log("[Voice] Mic ready", {
+                noiseFloor: Number(noiseFloor.toFixed(4)),
+                threshold: Number(activeSpeechThreshold.toFixed(4)),
+                audioState: voiceAudioContext?.state,
+            });
+        }
+        speechMonitorAnimationId = requestAnimationFrame(monitorSpeechActivity);
+        return;
+    }
+
+    if (!speechDetected) {
+        if (volume >= activeSpeechThreshold) {
+            if (speechCandidateStartTime === null) {
+                speechCandidateStartTime = now;
+            } else if (now - speechCandidateStartTime >= SPEECH_CONFIRM_MS) {
+                speechDetected = true;
+                silenceStartTime = null;
+                speechCandidateStartTime = null;
+                clearInactivityCountdown();
+                setVoiceStatus("Listening to your answer...");
+                console.log("[Voice] Speech detected", { volume: Number(volume.toFixed(4)) });
+            }
+        } else {
+            speechCandidateStartTime = null;
+            if (now - noSpeechTimerStart >= NO_SPEECH_TIMEOUT_MS) {
+                if (noSpeechRetryCount === 0) {
+                    console.log("[Voice] No speech for 4s — repeating question.");
+                    setVoiceStatus("No speech detected. Repeating question...");
+                    stopRecording(false, true);
+                    return;
+                }
+                if (!isCountdownActive) {
+                    console.log("[Voice] No speech again for 4s — starting 5s countdown.");
+                    startInactivityCountdown();
+                }
+            }
+        }
+    } else if (volume >= activeSpeechThreshold) {
         silenceStartTime = null;
-        if (isCountdownActive) {
-            clearInactivityCountdown();
-        }
         setVoiceStatus("Listening to your answer...");
-    } else if (!speechDetected) {
-        if (now - recordingStartTime >= NO_SPEECH_TIMEOUT_MS) {
-            if (noSpeechRetryCount === 0) {
-                setVoiceStatus("No speech detected. Repeating question...");
-                stopRecording(false, true);
-                return;
-            }
-            if (!isCountdownActive) {
-                startInactivityCountdown();
-            }
-        }
     } else {
         if (silenceStartTime === null) silenceStartTime = now;
         if (now - silenceStartTime >= SILENCE_DURATION_MS) {
@@ -273,6 +335,7 @@ async function startRecording() {
         if (button) button.disabled = true;
         setVoiceStatus("Connecting to microphone...");
 
+        // Keep autoGainControl enabled so quiet laptop microphones pick up normal speech reliably.
         audioStream = await navigator.mediaDevices.getUserMedia({
             audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
         });
@@ -292,7 +355,13 @@ async function startRecording() {
         audioChunks = chunks;
         speechDetected = false;
         silenceStartTime = null;
-        recordingStartTime = Date.now();
+        speechCandidateStartTime = null;
+        isCalibrating = true;
+        calibrationSamples = [];
+        calibrationStartTime = Date.now();
+        calibrationEndTime = calibrationStartTime + CALIBRATION_MS;
+        activeSpeechThreshold = BASE_SPEECH_THRESHOLD;
+        noSpeechTimerStart = calibrationEndTime;
 
         recorder.ondataavailable = (event) => {
             if (event.data?.size > 0) chunks.push(event.data);
@@ -335,7 +404,8 @@ async function handleNoSpeechTimeout() {
 
     audioQueue = Promise.resolve();
     for (const event of lastQuestionSpeechEvents || []) {
-        audioQueue = audioQueue.then(() => playSpeechEvent(event, () => {}));
+        if (!isAutoVoiceMode) return;
+        audioQueue = audioQueue.then(() => (isAutoVoiceMode ? playSpeechEvent(event, () => {}) : undefined));
     }
     await audioQueue;
 
@@ -451,6 +521,9 @@ function toggleRecording() {
 
 function resetRecordingControls() {
     isLiveRecording = false;
+    isCalibrating = false;
+    calibrationSamples = [];
+    speechCandidateStartTime = null;
     clearInactivityCountdown();
 
     if (speechMonitorAnimationId) {

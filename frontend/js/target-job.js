@@ -53,10 +53,17 @@ function createTargetJobCard(job) {
 
     const titleGroup = document.createElement("div");
     titleGroup.className = "target-job-title-group";
-    titleGroup.append(
-        createTextElement("h3", "target-job-title", job.role_title),
+
+    const badges = document.createElement("div");
+    badges.className = "target-job-badges";
+    badges.append(
         createTextElement("span", "target-job-seniority", SENIORITY_LABELS[job.seniority_level] || job.seniority_level),
         createTextElement("span", "target-job-status", "Active"),
+    );
+
+    titleGroup.append(
+        createTextElement("h3", "target-job-title", job.role_title),
+        badges,
     );
 
     const editButton = createTextElement("button", "edit-target-job-button", "Edit");
@@ -93,7 +100,14 @@ function createTargetJobCard(job) {
     }
     responsibilitiesSection.append(createTextElement("h4", "", "Job Responsibilities"), responsibilitiesList);
 
-    jobCard.append(cardHeader, description, skillsSection, responsibilitiesSection);
+    // Quick practice footer link
+    const footer = document.createElement("div");
+    footer.className = "target-job-card-footer";
+    const practiceLink = createTextElement("a", "dash-cyan-btn", "Practice Interview →");
+    practiceLink.href = "interview.html";
+    footer.appendChild(practiceLink);
+
+    jobCard.append(cardHeader, description, skillsSection, responsibilitiesSection, footer);
     return jobCard;
 }
 

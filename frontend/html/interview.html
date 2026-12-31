@@ -1,15 +1,13 @@
-
 <!DOCTYPE html>
 <html lang="en">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
     <title>AI Interview | CVScope</title>
-
     <link rel="stylesheet" href="../css/style.css">
     <link rel="stylesheet" href="../css/responsive.css">
+    <link rel="stylesheet" href="../css/theme-emerald.css?v=4">
     <link rel="icon" type="image/x-icon" href="../images/favicon.ico">
 </head>
 
@@ -25,415 +23,219 @@
                     <span class="brand-symbol">C</span>
                     <span>CV<span class="brand-highlight">Scope</span></span>
                 </a>
-
                 <p class="brand-caption">CAREER PREPARATION</p>
             </div>
 
             <div class="sidebar-menu">
-
                 <p class="menu-label">WORKSPACE</p>
-
                 <nav class="sidebar-nav">
-
                     <a href="dashboard.html" class="nav-link">
                         <span class="nav-icon">⌂</span>
                         <span>Overview</span>
                     </a>
-
                     <a href="profile.html" class="nav-link">
                         <span class="nav-icon">👤</span>
-                        <span>Profile</span>
+                        <span>My Profile</span>
                     </a>
-
                     <a href="target-job.html" class="nav-link">
                         <span class="nav-icon">◎</span>
                         <span>Target Job</span>
                     </a>
-
-                    <a href="#" class="nav-link">
-                        <span class="nav-icon">▤</span>
-                        <span>Resume Analysis</span>
-                    </a>
-
-                    <a href="#" class="nav-link">
-                        <span class="nav-icon">◈</span>
-                        <span>Skill Gap Analysis</span>
-                    </a>
-
                     <a href="interview.html" class="nav-link active">
                         <span class="nav-icon">✧</span>
                         <span>AI Interview</span>
                         <span class="nav-badge">AI</span>
                     </a>
-
                     <a href="interview-history.html" class="nav-link">
                         <span class="nav-icon">◷</span>
                         <span>Interview History</span>
                     </a>
-
-                    <a href="#" class="nav-link">
-                        <span class="nav-icon">▥</span>
-                        <span>Progress Tracking</span>
-                    </a>
-
                 </nav>
-
-                <p class="menu-label second-menu-label">PREFERENCES</p>
-
-                <nav class="sidebar-nav">
-
-                    <a href="#" class="nav-link">
-                        <span class="nav-icon">⚙</span>
-                        <span>Settings</span>
-                    </a>
-
-                </nav>
-
             </div>
 
             <div class="sidebar-bottom">
-
-                <div class="sidebar-help">
-                    <div class="help-icon">?</div>
-
-                    <div>
-                        <h4>Need help?</h4>
-                        <p>Visit our support center.</p>
-                    </div>
-                </div>
-
                 <div class="sidebar-profile">
-
                     <div class="profile-avatar">C</div>
-
                     <div class="profile-info">
                         <h4>Candidate</h4>
                         <p>Free Account</p>
                     </div>
-
-                    <a href="#" class="profile-menu"
-                       aria-label="Profile options">
-                        ⋯
-                    </a>
-
+                    <a href="profile.html" class="profile-menu" aria-label="Profile options">⋯</a>
                 </div>
 
-                <a href="#" class="logout-link">
+                <a href="login.html" class="logout-link">
                     <span class="nav-icon">↪</span>
                     <span>Logout</span>
                 </a>
-
             </div>
 
         </aside>
 
-
         <!-- MAIN AREA -->
         <main class="dashboard-main">
 
-            <!-- TOPBAR -->
             <header class="dashboard-header">
-
                 <div class="header-title">
-                    <p class="header-breadcrumb">
-                        Workspace / AI Interview
-                    </p>
-
+                    <p class="header-breadcrumb">Workspace / AI Interview</p>
                     <h1>AI Interview</h1>
                 </div>
 
+                <div class="header-actions">
+                    <button id="theme-toggle-button" class="theme-toggle-btn" type="button" aria-label="Toggle theme" title="Switch light / dark theme">
+                        <span class="theme-icon">☾</span>
+                        <span class="theme-label">Dark</span>
+                    </button>
+                </div>
             </header>
 
-
-            <!-- DASHBOARD CONTENT -->
             <div class="dashboard-content">
+                <div class="iv-page">
 
-                <!-- PAGE HEADING -->
-                <section class="section-heading">
+                    <!-- SETUP PANEL -->
+                    <section id="interview-setup-panel" class="iv-setup-wrap">
 
-                    <div>
-                        <h2>Prepare for Your Interview</h2>
-
-                        <p>
-                            Select a target job to begin your
-                            personalized AI interview.
-                        </p>
-                    </div>
-
-                </section>
-
-
-                <!-- INTERVIEW SETUP -->
-                <section
-                    class="dashboard-panel"
-                    id="interview-setup-panel"
-                >
-
-                    <div class="panel-heading">
-
-                        <div>
-                            <h2>Select Target Job</h2>
-
-                            <p>
-                                Choose the role you want to prepare for.
-                            </p>
+                        <div class="pf-hero iv-hero">
+                            <div>
+                                <span class="iv-eyebrow">Live AI Voice + Text</span>
+                                <h2>Configure Your Mock Interview</h2>
+                                <p>Pick a saved target role, choose your level, and start practicing with real-time AI voice &amp; follow-up questions.</p>
+                            </div>
                         </div>
 
-                    </div>
+                        <div class="iv-setup-grid">
 
+                            <!-- Left: Form Card -->
+                            <div class="dash-dark-card iv-config-card">
+                                <div class="pf-card-head">
+                                    <h3>Interview Settings</h3>
+                                </div>
 
-                    <!-- TARGET JOB -->
-                    <div class="form-group">
+                                <div class="pf-field">
+                                    <label for="interview-target-job">Target Job Role</label>
+                                    <select id="interview-target-job" class="iv-select" required>
+                                        <option value="">Select a Target Job</option>
+                                    </select>
+                                </div>
 
-                        <label for="interview-target-job">
-                            Target Job
-                        </label>
+                                <div class="iv-two-col">
+                                    <div class="pf-field">
+                                        <label for="interview-experience-level">Experience Level</label>
+                                        <select id="interview-experience-level" class="iv-select">
+                                            <option value="fresher">Fresher</option>
+                                            <option value="intermediate" selected>Intermediate</option>
+                                            <option value="experienced">Experienced</option>
+                                        </select>
+                                    </div>
 
-                        <select
-                            id="interview-target-job"
-                            required
-                        >
-                            <option value="">
-                                Select a Target Job
-                            </option>
-                        </select>
+                                    <div class="pf-field">
+                                        <label for="interview-question-count">Number of Questions</label>
+                                        <select id="interview-question-count" class="iv-select">
+                                            <option value="10" selected>10 Questions</option>
+                                            <option value="20">20 Questions</option>
+                                            <option value="30">30 Questions</option>
+                                        </select>
+                                    </div>
+                                </div>
 
-                    </div>
+                                <div class="iv-config-tips">
+                                    <span>✓ 3 Intro questions scored for communication</span>
+                                    <span>✓ Technical &amp; behavioral follow-ups</span>
+                                    <span>✓ Auto-mic voice mode (hands-free)</span>
+                                </div>
 
-
-                    <!-- TARGET JOB PREVIEW -->
-                    <div
-                        class="target-job-preview"
-                        id="target-job-preview"
-                        hidden
-                    >
-
-                        <h3 id="preview-job-title"></h3>
-
-                        <p id="preview-seniority"></p>
-
-                        <p id="preview-job-description"></p>
-
-                        <h4>Required Skills</h4>
-
-                        <div id="preview-job-skills"></div>
-
-                        <h4>Job Responsibilities</h4>
-
-                        <ul id="preview-job-responsibilities"></ul>
-
-                    </div>
-
-
-                    <!-- INTERVIEW CONFIGURATION -->
-                    <div class="interview-configuration">
-
-                        <h3>Interview Details</h3>
-
-                        <div class="form-group">
-
-                            <label for="interview-experience-level">
-                                Experience Level
-                            </label>
-
-                            <select id="interview-experience-level">
-
-                                <option value="fresher">
-                                    Fresher
-                                </option>
-
-                                <option value="intermediate" selected>
-                                    Intermediate
-                                </option>
-
-                                <option value="experienced">
-                                    Experienced
-                                </option>
-
-                            </select>
-
-                        </div>
-
-
-                        <div class="form-group">
-
-                            <label for="interview-question-count">
-                                Number of Questions
-                            </label>
-
-                            <select id="interview-question-count">
-
-                                <option value="10" selected>
-                                    10 Questions
-                                </option>
-
-                                <option value="20">
-                                    20 Questions
-                                </option>
-
-                                <option value="30">
-                                    30 Questions
-                                </option>
-
-                            </select>
-
-                        </div>
-
-                    </div>
-
-
-                    <!-- START INTERVIEW -->
-                    <button
-                        type="button"
-                        id="start-interview-button"
-                    >
-                        Start Interview
-                    </button>
-
-                </section>
-
-
-                <!-- INTERVIEW CHAT -->
-                <section
-                    class="dashboard-panel interview-chat-panel"
-                    id="interview-chat-panel"
-                    hidden
-                >
-
-                    <!-- CHAT HEADER -->
-                    <div class="panel-heading">
-
-                        <div>
-                            <h2>AI Interview Conversation</h2>
-
-                            <p>
-                                Answer each question to continue
-                                your interview.
-                            </p>
-                        </div>
-
-                        <span id="interview-progress">
-                            Question 0/10
-                        </span>
-
-                    </div>
-
-
-                    <!-- CONVERSATION MESSAGES -->
-                    <div
-                        class="interview-messages"
-                        id="interview-messages"
-                    >
-                    </div>
-
-
-                    <!-- VOICE RECORDING CONTROLS -->
-                    <div class="interview-voice-controls">
-
-                        <div
-                            id="live-voice-visualizer"
-                            class="voice-visualizer"
-                        >
-
-                            <div class="voice-orb">
-
-                                <div class="voice-ring"></div>
-                                <div class="voice-ring"></div>
-
-                                <button
-                                    type="button"
-                                    id="record-answer-button"
-                                    aria-label="Start recording"
-                                    title="Start voice recording"
-                                >
-                                    <span class="mic-icon">🎙</span>
+                                <button type="button" id="start-interview-button" class="dash-cyan-btn iv-start-btn">
+                                    Start AI Interview →
                                 </button>
-
                             </div>
 
+                            <!-- Right: Role Preview Card -->
+                            <div class="dash-dark-card iv-preview-card">
+                                <div class="pf-card-head">
+                                    <h3>Role Preview</h3>
+                                    <a href="target-job.html" class="pf-mini-action">Manage Roles</a>
+                                </div>
 
-                            <!-- AUDIO WAVEFORM -->
-                            <div
-                                id="voice-waveform"
-                                class="voice-waveform"
-                            >
+                                <div id="target-job-preview" class="iv-role-preview" hidden>
+                                    <div class="iv-preview-top">
+                                        <h3 id="preview-job-title"></h3>
+                                        <span id="preview-seniority" class="target-job-seniority"></span>
+                                    </div>
+                                    <p id="preview-job-description"></p>
+                                    <h4>Required Skills</h4>
+                                    <div id="preview-job-skills" class="pf-skills-wrap"></div>
+                                    <h4>Job Responsibilities</h4>
+                                    <ul id="preview-job-responsibilities" class="iv-resp-list"></ul>
+                                </div>
 
-                                <span></span>
-                                <span></span>
-                                <span></span>
-                                <span></span>
-                                <span></span>
-                                <span></span>
-                                <span></span>
-                                <span></span>
-                                <span></span>
-
-                            </div>
-
-
-                            <!-- RECORDING STATUS -->
-                            <p id="voice-status">
-                                Click the microphone to start recording.
-                            </p>
-
-                            <!-- INACTIVITY COUNTDOWN -->
-                            <div
-                                id="inactivity-countdown"
-                                class="inactivity-countdown"
-                                role="alert"
-                                hidden
-                            >
-                                No speech detected. Ending interview in
-                                <strong id="countdown-seconds">5</strong>s
-                                — start speaking to continue.
+                                <p class="iv-preview-empty">Select a target job on the left to preview the role details and required skills here.</p>
                             </div>
 
                         </div>
 
-                    </div>
+                    </section>
 
+                    <!-- ACTIVE CHAT & VOICE PANEL -->
+                    <section id="interview-chat-panel" class="dash-dark-card iv-chat-card" hidden>
 
-                    <!-- TEXT ANSWER INPUT -->
-                    <div class="interview-chat-input">
+                        <div class="iv-chat-header">
+                            <div>
+                                <div class="iv-live-label">
+                                    <span class="iv-live-dot"></span>
+                                    <span>Live AI Interview</span>
+                                </div>
+                                <p>Speak naturally when the mic activates, or type your response below.</p>
+                            </div>
+                            <span id="interview-progress" class="iv-progress-pill">Question 0/10</span>
+                        </div>
 
-                        <textarea
-                            id="interview-answer"
-                            placeholder="Type your answer here..."
-                            rows="3"
-                        ></textarea>
+                        <!-- Messages -->
+                        <div class="interview-messages iv-messages" id="interview-messages"></div>
 
-                        <button
-                            type="button"
-                            id="send-answer-button"
-                        >
-                            Send
-                        </button>
+                        <!-- Voice Studio -->
+                        <div class="iv-voice-box">
+                            <div id="live-voice-visualizer" class="voice-visualizer iv-visualizer">
+                                <div class="voice-orb">
+                                    <div class="voice-ring"></div>
+                                    <div class="voice-ring"></div>
+                                    <button type="button" id="record-answer-button" aria-label="Start recording" title="Start voice recording">
+                                        <span class="mic-icon">🎙</span>
+                                    </button>
+                                </div>
 
-                    </div>
+                                <div id="voice-waveform" class="voice-waveform">
+                                    <span></span><span></span><span></span>
+                                    <span></span><span></span><span></span>
+                                    <span></span><span></span><span></span>
+                                </div>
 
+                                <p id="voice-status">Click the microphone to enable voice mode.</p>
 
-                    <!-- END INTERVIEW -->
-                    <button
-                        type="button"
-                        id="end-interview-button"
-                    >
-                        End Interview
-                    </button>
+                                <!-- Floating 5-second inactivity countdown -->
+                                <div id="inactivity-countdown" class="inactivity-countdown" role="alert" hidden>
+                                    No speech detected. Ending interview in
+                                    <strong id="countdown-seconds">5</strong>s
+                                    — start speaking to continue.
+                                </div>
+                            </div>
+                        </div>
 
-                </section>
+                        <!-- Text Answer Bar -->
+                        <div class="iv-input-row">
+                            <textarea id="interview-answer" placeholder="Or type your answer here..." rows="2"></textarea>
+                            <button type="button" id="send-answer-button" class="dash-cyan-btn">Send →</button>
+                        </div>
 
+                        <div class="iv-chat-footer">
+                            <button type="button" id="end-interview-button" class="iv-end-btn">End Interview</button>
+                        </div>
 
-                <!-- FOOTER -->
+                    </section>
+
+                </div>
+
                 <footer class="dashboard-footer">
-
-                    <p>
-                        © 2026 CVScope. All rights reserved.
-                    </p>
-
-                    <p>
-                        Build your skills. Prepare for your future.
-                    </p>
-
+                    <p>© 2026 CVScope. All rights reserved.</p>
+                    <p>Build your skills. Prepare for your future.</p>
                 </footer>
 
             </div>
@@ -442,11 +244,9 @@
 
     </div>
 
-
-    <!-- JAVASCRIPT -->
     <script src="../js/api.js"></script>
-    <script src="../js/interview-voice.js"></script>
-    <script src="../js/interview.js"></script>
+    <script src="../js/interview-voice.js?v=4"></script>
+    <script src="../js/interview.js?v=4"></script>
 
 </body>
 
