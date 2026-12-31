@@ -1,4 +1,4 @@
-/* Voice I/O module for CVScope AI Interview (TTS playback, waveform visualizer, auto-VAD recording, STT upload) */
+/* Voice I/O module for CVScope AI Interview (TTS playback, visualizer, auto-VAD, retry & countdown) */
 
 let audioQueue = Promise.resolve();
 
@@ -12,20 +12,89 @@ let voiceAnalyser = null;
 let visualizerAnimationId = null;
 let speechMonitorAnimationId = null;
 let autoRecordingTimer = null;
+let inactivityCountdownTimer = null;
 
 let isLiveRecording = false;
 let isTranscribing = false;
 let isAutoVoiceMode = false;
+let isCountdownActive = false;
 
 let speechDetected = false;
 let silenceStartTime = null;
 let recordingStartTime = 0;
 let noSpeechRetryCount = 0;
 
-const AI_SPEECH_DELAY_MS = 4000;
 const SILENCE_DURATION_MS = 6000;
-const NO_SPEECH_TIMEOUT_MS = 5000;
+const NO_SPEECH_TIMEOUT_MS = 4000;
+const INACTIVITY_COUNTDOWN_SECONDS = 5;
 const SPEECH_THRESHOLD = 0.025;
+
+// ---------------------------------------------------------------------------
+// UI Helpers
+// ---------------------------------------------------------------------------
+
+function setVoiceStatus(text) {
+    const status = document.getElementById("voice-status");
+    if (status) status.textContent = text;
+}
+
+function updateMicButtonState() {
+    const button = document.getElementById("record-answer-button");
+    if (!button) return;
+
+    button.disabled = false;
+    button.classList.toggle("voice-active", isAutoVoiceMode);
+
+    const label = isAutoVoiceMode ? "Voice mode enabled (click to speak or submit)" : "Enable voice mode";
+    button.title = label;
+    button.setAttribute("aria-label", label);
+}
+
+function showInactivityCountdown(seconds) {
+    const banner = document.getElementById("inactivity-countdown");
+    const counter = document.getElementById("countdown-seconds");
+    if (counter) counter.textContent = String(seconds);
+    if (banner) banner.hidden = false;
+}
+
+function clearInactivityCountdown() {
+    isCountdownActive = false;
+    if (inactivityCountdownTimer) {
+        clearInterval(inactivityCountdownTimer);
+        inactivityCountdownTimer = null;
+    }
+    const banner = document.getElementById("inactivity-countdown");
+    if (banner) banner.hidden = true;
+}
+
+function startInactivityCountdown() {
+    if (isCountdownActive || !isAutoVoiceMode) return;
+
+    isCountdownActive = true;
+    let remaining = INACTIVITY_COUNTDOWN_SECONDS;
+    showInactivityCountdown(remaining);
+    setVoiceStatus(`No speech detected. Ending interview in ${remaining}s...`);
+
+    inactivityCountdownTimer = setInterval(async () => {
+        if (!isAutoVoiceMode || !isLiveRecording || speechDetected) {
+            clearInactivityCountdown();
+            return;
+        }
+
+        remaining -= 1;
+
+        if (remaining > 0) {
+            showInactivityCountdown(remaining);
+            setVoiceStatus(`No speech detected. Ending interview in ${remaining}s...`);
+            return;
+        }
+
+        clearInactivityCountdown();
+        setVoiceStatus("No speech detected. Ending interview...");
+        stopRecording(false, false);
+        await endInterview(false);
+    }, 1000);
+}
 
 // ---------------------------------------------------------------------------
 // AI Speech Playback (with word-by-word sync)
@@ -150,11 +219,6 @@ function getSupportedAudioMimeType() {
     return formats.find((format) => MediaRecorder.isTypeSupported(format)) || "";
 }
 
-function setVoiceStatus(text) {
-    const status = document.getElementById("voice-status");
-    if (status) status.textContent = text;
-}
-
 // ---------------------------------------------------------------------------
 // Recording Lifecycle & Auto-VAD
 // ---------------------------------------------------------------------------
@@ -168,12 +232,20 @@ function monitorSpeechActivity() {
     if (volume >= SPEECH_THRESHOLD) {
         speechDetected = true;
         silenceStartTime = null;
+        if (isCountdownActive) {
+            clearInactivityCountdown();
+        }
         setVoiceStatus("Listening to your answer...");
     } else if (!speechDetected) {
         if (now - recordingStartTime >= NO_SPEECH_TIMEOUT_MS) {
-            setVoiceStatus("No speech detected.");
-            stopRecording(false, true);
-            return;
+            if (noSpeechRetryCount === 0) {
+                setVoiceStatus("No speech detected. Repeating question...");
+                stopRecording(false, true);
+                return;
+            }
+            if (!isCountdownActive) {
+                startInactivityCountdown();
+            }
         }
     } else {
         if (silenceStartTime === null) silenceStartTime = now;
@@ -191,6 +263,8 @@ async function startRecording() {
     if (!currentInterviewId || isLiveRecording || isTranscribing || !isAutoVoiceMode) return;
 
     const button = document.getElementById("record-answer-button");
+    clearInactivityCountdown();
+
     try {
         if (!navigator.mediaDevices?.getUserMedia) {
             throw new Error("Microphone requires localhost or HTTPS.");
@@ -206,6 +280,7 @@ async function startRecording() {
         if (!isAutoVoiceMode) {
             audioStream.getTracks().forEach((track) => track.stop());
             audioStream = null;
+            updateMicButtonState();
             return;
         }
 
@@ -242,11 +317,7 @@ async function startRecording() {
         isLiveRecording = true;
 
         await startVoiceVisualizer(audioStream);
-
-        if (button) {
-            button.disabled = false;
-            button.textContent = "Voice Mode Enabled";
-        }
+        updateMicButtonState();
         setVoiceStatus("Speak now...");
         monitorSpeechActivity();
     } catch (error) {
@@ -257,31 +328,27 @@ async function startRecording() {
 }
 
 async function handleNoSpeechTimeout() {
-    if (!isAutoVoiceMode) return;
+    if (!isAutoVoiceMode || noSpeechRetryCount > 0) return;
 
-    if (noSpeechRetryCount === 0) {
-        noSpeechRetryCount = 1;
-        setVoiceStatus("Repeating the same question...");
+    noSpeechRetryCount = 1;
+    setVoiceStatus("Repeating the question...");
 
-        audioQueue = Promise.resolve();
-        for (const event of lastQuestionSpeechEvents || []) {
-            audioQueue = audioQueue.then(() => playSpeechEvent(event, () => {}));
-        }
-        await audioQueue;
+    audioQueue = Promise.resolve();
+    for (const event of lastQuestionSpeechEvents || []) {
+        audioQueue = audioQueue.then(() => playSpeechEvent(event, () => {}));
+    }
+    await audioQueue;
+
+    if (isAutoVoiceMode) {
         startAutoRecording();
-    } else {
-        await endInterview();
     }
 }
 
 function startAutoRecording() {
     if (!isAutoVoiceMode || !currentInterviewId || isLiveRecording || isTranscribing) return;
     cancelAutoRecording();
-    setVoiceStatus("Microphone starting...");
-    autoRecordingTimer = setTimeout(() => {
-        autoRecordingTimer = null;
-        startRecording();
-    }, AI_SPEECH_DELAY_MS);
+    clearInactivityCountdown();
+    startRecording();
 }
 
 function cancelAutoRecording() {
@@ -292,6 +359,8 @@ function cancelAutoRecording() {
 }
 
 function stopRecording(processAudio = true, retryRecording = false) {
+    clearInactivityCountdown();
+
     if (!isLiveRecording) return;
     isLiveRecording = false;
 
@@ -338,11 +407,19 @@ async function transcribeRecordedAudio(blob) {
 async function finishRecording(blob) {
     const answerInput = document.getElementById("interview-answer");
     isTranscribing = true;
+    let needsReset = true;
 
     try {
         setVoiceStatus("Transcribing your answer...");
-        answerInput.value = await transcribeRecordedAudio(blob);
+        const transcript = await transcribeRecordedAudio(blob);
+        answerInput.value = transcript;
         setVoiceStatus("Submitting your answer...");
+
+        // Release mic state before sendAnswer() so the next AI question can auto-start recording immediately.
+        isTranscribing = false;
+        resetRecordingControls();
+        needsReset = false;
+
         await sendAnswer();
     } catch (error) {
         console.error("Voice processing error:", error);
@@ -350,7 +427,7 @@ async function finishRecording(blob) {
         alert("Voice processing failed: " + error.message);
     } finally {
         isTranscribing = false;
-        resetRecordingControls();
+        if (needsReset) resetRecordingControls();
     }
 }
 
@@ -359,8 +436,7 @@ function toggleRecording() {
 
     if (!isAutoVoiceMode) {
         isAutoVoiceMode = true;
-        const button = document.getElementById("record-answer-button");
-        if (button) button.textContent = "Voice Mode Enabled";
+        updateMicButtonState();
         startRecording();
         return;
     }
@@ -375,6 +451,7 @@ function toggleRecording() {
 
 function resetRecordingControls() {
     isLiveRecording = false;
+    clearInactivityCountdown();
 
     if (speechMonitorAnimationId) {
         cancelAnimationFrame(speechMonitorAnimationId);
@@ -391,17 +468,14 @@ function resetRecordingControls() {
     speechDetected = false;
     silenceStartTime = null;
 
-    const button = document.getElementById("record-answer-button");
-    if (button) {
-        button.disabled = false;
-        button.textContent = isAutoVoiceMode ? "Voice Mode Enabled" : "Enable Voice Mode";
-    }
+    updateMicButtonState();
 }
 
 function stopAutoVoiceMode() {
     isAutoVoiceMode = false;
     cancelAutoRecording();
-    if (isLiveRecording) stopRecording(false);
+    clearInactivityCountdown();
+    if (isLiveRecording) stopRecording(false, false);
     resetRecordingControls();
 }
 

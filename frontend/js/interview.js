@@ -9,6 +9,7 @@ let currentQuestionNumber = 0;
 let pendingSubmissionId = null;
 let pendingAnswer = null;
 let pendingUserMessageElement = null;
+let isEndingInterview = false;
 
 let lastQuestionSpeechEvents = [];
 
@@ -128,6 +129,7 @@ async function readInterviewStream(payload, onText) {
     }
     if (payload.action !== "resume") {
         lastQuestionSpeechEvents = [];
+        audioQueue = Promise.resolve();
     }
 
     const response = await fetch(`${API_BASE_URL}/interview/stream`, {
@@ -312,6 +314,11 @@ async function sendAnswer() {
         return;
     }
 
+    // Stop any active mic capture or countdown before sending a manual or voice answer.
+    cancelAutoRecording();
+    clearInactivityCountdown();
+    if (isLiveRecording) stopRecording(false, false);
+
     setInterviewLoading(true);
     let assistantMessage = null;
 
@@ -370,12 +377,16 @@ async function sendAnswer() {
     }
 }
 
-async function endInterview() {
-    if (!currentInterviewId) return;
+async function endInterview(askConfirmation = true) {
+    if (!currentInterviewId || isEndingInterview) return;
 
-    cancelAutoRecording();
-    isAutoVoiceMode = false;
-    if (isLiveRecording) stopRecording(false);
+    if (askConfirmation) {
+        const confirmed = confirm("Are you sure you want to end this interview?");
+        if (!confirmed) return;
+    }
+
+    isEndingInterview = true;
+    stopAutoVoiceMode();
 
     const button = document.getElementById("end-interview-button");
     if (button) button.disabled = true;
@@ -385,8 +396,9 @@ async function endInterview() {
         setProgressText("Interview Ended");
         document.getElementById("interview-answer").disabled = true;
         document.getElementById("send-answer-button").disabled = true;
-        resetRecordingControls();
+        window.location.href = "interview-history.html";
     } catch (error) {
+        isEndingInterview = false;
         if (button) button.disabled = false;
         alert(error.message);
         console.error("End interview error:", error);
